@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EAFlow — ArchiMate® 4 + TOGAF® 10 ADM + LLM MCP Interactive Prototype</title>
+<style>
+  /* Scoped local palette with Orca theme fallbacks — never redefines Orca tokens on :root */
+  .ea-app {
+    --ea-bg: var(--background, #f8fafc);
+    --ea-surface: var(--card, #ffffff);
+    --ea-surface-2: var(--muted, #f1f5f9);
+    --ea-text: var(--foreground, #0f172a);
+    --ea-text-muted: var(--muted-foreground, #64748b);
+    --ea-border: var(--border, #e2e8f0);
+    --ea-primary: var(--primary, #2563eb);
+    --ea-primary-fg: var(--primary-foreground, #ffffff);
+    --ea-accent: var(--accent, #eff6ff);
+    --ea-accent-fg: var(--accent-foreground, #1d4ed8);
+    --ea-danger: var(--destructive, #dc2626);
+    --ea-radius: var(--radius, 10px);
+    --ea-font: var(--font-sans, -apple-system, BlinkMacSystemFont, "Sarabun", "Noto Sans Thai", "Segoe UI", Roboto, sans-serif);
+    --ea-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+
+    /* ArchiMate 4 Standard Domain Colors */
+    --dom-M-bg: #f3e8ff; --dom-M-bd: #a855f7; --dom-M-tx: #6b21a8;
+    --dom-S-bg: #ffedd5; --dom-S-bd: #f97316; --dom-S-tx: #9a3412;
+    --dom-C-bg: #f3f4f6; --dom-C-bd: #6b7280; --dom-C-tx: #374151;
+    --dom-B-bg: #fef9c3; --dom-B-bd: #eab308; --dom-B-tx: #854d0e;
+    --dom-A-bg: #dbeafe; --dom-A-bd: #3b82f6; --dom-A-tx: #1e40af;
+    --dom-T-bg: #dcfce7; --dom-T-bd: #22c55e; --dom-T-tx: #166534;
+    --dom-I-bg: #fce7f3; --dom-I-bd: #ec4899; --dom-I-tx: #9d174d;
+
+    font-family: var(--ea-font);
+    background: var(--ea-bg);
+    color: var(--ea-text);
+    line-height: 1.5;
+    font-size: 13.5px;
+    border: 1px solid var(--ea-border);
+    border-radius: var(--ea-radius);
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--background, #f8fafc);
+    color: var(--foreground, #0f172a);
+  }
+
+  /* Topbar */
+  .ea-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--ea-surface);
+    border-bottom: 1px solid var(--ea-border);
+  }
+  .ea-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ea-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+  .ea-brand-title { font-weight: 700; font-size: 15px; line-height: 1.2; }
+  .ea-brand-sub { font-size: 11.5px; color: var(--ea-text-muted); }
+
+  .ea-top-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .ea-select {
+    font-family: var(--ea-font);
+    font-size: 12.5px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--ea-border);
+    background: var(--ea-surface);
+    color: var(--ea-text);
+    cursor: pointer;
+  }
+  .ea-pill-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+  .ea-pill-score.warn {
+    background: #fffbeb;
+    color: #b45309;
+    border-color: #fde68a;
+  }
+  .ea-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ea-badge-M { background: var(--dom-M-bg); color: var(--dom-M-tx); border: 1px solid var(--dom-M-bd); }
+  .ea-badge-S { background: var(--dom-S-bg); color: var(--dom-S-tx); border: 1px solid var(--dom-S-bd); }
+  .ea-badge-C { background: var(--dom-C-bg); color: var(--dom-C-tx); border: 1px solid var(--dom-C-bd); }
+  .ea-badge-B { background: var(--dom-B-bg); color: var(--dom-B-tx); border: 1px solid var(--dom-B-bd); }
+  .ea-badge-A { background: var(--dom-A-bg); color: var(--dom-A-tx); border: 1px solid var(--dom-A-bd); }
+  .ea-badge-T { background: var(--dom-T-bg); color: var(--dom-T-tx); border: 1px solid var(--dom-T-bd); }
+  .ea-badge-I { background: var(--dom-I-bg); color: var(--dom-I-tx); border: 1px solid var(--dom-I-bd); }
+
+  /* Tier Banner */
+  .ea-tier-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--ea-surface-2);
+    border-bottom: 1px solid var(--ea-border);
+    font-size: 12px;
+  }
+  .ea-tier-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ea-tier-btn {
+    font-family: var(--ea-font);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--ea-border);
+    background: var(--ea-surface);
+    color: var(--ea-text-muted);
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .ea-tier-btn:hover { background: var(--ea-accent); color: var(--ea-accent-fg); }
+  .ea-tier-btn.active {
+    background: var(--ea-primary);
+    color: var(--ea-primary-fg);
+    border-color: var(--ea-primary);
+    font-weight: 600;
+  }
+
+  /* Layout Shell */
+  .ea-shell {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    min-height: 680px;
+  }
+  @media (max-width: 860px) {
+    .ea-shell { grid-template-columns: 1fr; }
+    .ea-sidebar { border-right: none; border-bottom: 1px solid var(--ea-border); }
+  }
+
+  /* Sidebar */
+  .ea-sidebar {
+    background: var(--ea-surface);
+    border-right: 1px solid var(--ea-border);
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ea-nav-section {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ea-text-muted);
+    padding: 10px 10px 4px;
+  }
+  .ea-nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    font-family: var(--ea-font);
+    font-size: 13px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--ea-text);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .ea-nav-item:hover { background: var(--ea-surface-2); }
+  .ea-nav-item.active {
+    background: var(--ea-accent);
+    color: var(--ea-accent-fg);
+    font-weight: 600;
+  }
+  .ea-nav-count {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+  .ea-nav-count.ok { background: #dcfce7; color: #15803d; }
+  .ea-nav-count.neutral { background: var(--ea-surface-2); color: var(--ea-text-muted); }
+
+  .ea-mcp-status {
+    margin-top: auto;
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--ea-surface-2);
+    border: 1px solid var(--ea-border);
+    font-size: 11.5px;
+  }
+  .ea-dot-live {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    margin-right: 5px;
+  }
+
+  /* Main Content */
+  .ea-main {
+    padding: 18px;
+    background: var(--ea-bg);
+    overflow-x: auto;
+  }
+  .ea-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .ea-page-title { font-size: 18px; font-weight: 700; margin: 0; }
+  .ea-page-desc { font-size: 12.5px; color: var(--ea-text-muted); margin: 3px 0 0; }
+
+  /* Cards & Grids */
+  .ea-card {
+    background: var(--ea-surface);
+    border: 1px solid var(--ea-border);
+    border-radius: var(--ea-radius);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .ea-card-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ea-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .ea-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 14px;
+  }
+  .ea-kpi {
+    background: var(--ea-surface);
+    border: 1px solid var(--ea-border);
+    border-radius: var(--ea-radius);
+    padding: 14px;
+  }
+  .ea-kpi-label { font-size: 12px; color: var(--ea-text-muted); }
+  .ea-kpi-val { font-size: 24px; font-weight: 800; margin: 4px 0 2px; }
+  .ea-kpi-sub { font-size: 11.5px; color: var(--ea-text-muted); }
+
+  /* Buttons */
+  .ea-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--ea-font);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: 7px;
+    border: 1px solid var(--ea-border);
+    background: var(--ea-surface);
+    color: var(--ea-text);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .ea-btn:hover { background: var(--ea-surface-2); }
+  .ea-btn-primary {
+    background: var(--ea-primary);
+    color: var(--ea-primary-fg);
+    border-color: var(--ea-primary);
+  }
+  .ea-btn-primary:hover { filter: brightness(0.95); }
+  .ea-btn-success {
+    background: #059669;
+    color: #fff;
+    border-color: #059669;
+  }
+  .ea-btn-success:hover { background: #047857; }
+  .ea-btn-danger {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: #fecaca;
+  }
+  .ea-btn-danger:hover { background: #fee2e2; }
+  .ea-btn-sm { padding: 4px 9px; font-size: 11.5px; }
+
+  /* Tabs */
+  .ea-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1px solid var(--ea-border);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+  }
+  .ea-tab {
+    font-family: var(--ea-font);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ea-text-muted);
+    cursor: pointer;
+  }
+  .ea-tab:hover { background: var(--ea-surface-2); color: var(--ea-text); }
+  .ea-tab.active {
+    background: var(--ea-accent);
+    color: var(--ea-accent-fg);
+    border-color: #bfdbfe;
+  }
+
+  /* ADM Stepper */
+  .ea-adm-track {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: 8px;
+  }
+  .ea-adm-step {
+    border: 1px solid var(--ea-border);
+    border-radius: 8px;
+    padding: 10px;
+    background: var(--ea-surface-2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .ea-adm-step:hover { border-color: var(--ea-primary); transform: translateY(-1px); }
+  .ea-adm-step.done { border-color: #86efac; background: #f0fdf4; }
+  .ea-adm-step.active { border-color: #93c5fd; background: #eff6ff; }
+  .ea-adm-code { font-size: 11px; font-weight: 700; color: var(--ea-primary); }
+  .ea-adm-name { font-size: 12.5px; font-weight: 700; margin: 2px 0 6px; }
+  .ea-bar { height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+  .ea-bar-fill { height: 100%; border-radius: 999px; background: var(--ea-primary); transition: width 0.35s ease; }
+  .ea-bar-fill.green { background: #10b981; }
+  .ea-bar-fill.amber { background: #f59e0b; }
+
+  /* Tables & Matrices */
+  .ea-table-wrap { overflow-x: auto; }
+  .ea-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .ea-table th, .ea-table td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--ea-border);
+    vertical-align: middle;
+  }
+  .ea-table th {
+    background: var(--ea-surface-2);
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--ea-text-muted);
+    white-space: nowrap;
+  }
+  .ea-matrix-cell {
+    text-align: center !important;
+    cursor: pointer;
+    user-select: none;
+    border-left: 1px solid var(--ea-border);
+    transition: background 0.12s;
+    min-width: 72px;
+  }
+  .ea-matrix-cell:hover { background: var(--ea-accent); }
+  .ea-matrix-on {
+    background: #dbeafe;
+    color: #1e40af;
+    font-weight: 700;
+  }
+  .ea-matrix-rw {
+    background: #dcfce7;
+    color: #166534;
+    font-weight: 700;
+  }
+
+  /* Forms */
+  .ea-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .ea-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--ea-text);
+  }
+  .ea-input, .ea-textarea {
+    width: 100%;
+    font-family: var(--ea-font);
+    font-size: 13px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--ea-border);
+    background: var(--ea-surface);
+    color: var(--ea-text);
+  }
+  .ea-textarea { min-height: 70px; resize: vertical; }
+
+  /* MCP Trace Console */
+  .ea-mcp-console {
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: var(--ea-mono);
+    font-size: 11.5px;
+    border-radius: 8px;
+    padding: 12px;
+    max-height: 260px;
+    overflow-y: auto;
+    line-height: 1.6;
+  }
+  .ea-log-ok { color: #34d399; }
+  .ea-log-warn { color: #fbbf24; }
+  .ea-log-err { color: #f87171; }
+  .ea-log-info { color: #60a5fa; }
+
+  /* Evidence Quote */
+  .ea-evidence {
+    background: #fffbeb;
+    border-left: 3px solid #f59e0b;
+    padding: 8px 10px;
+    border-radius: 0 6px 6px 0;
+    font-size: 12px;
+    color: #78350f;
+    margin: 8px 0;
+  }
+
+  /* Chat */
+  .ea-chat-box {
+    border: 1px solid var(--ea-border);
+    border-radius: 8px;
+    background: var(--ea-surface-2);
+    padding: 12px;
+    max-height: 310px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .ea-msg {
+    max-width: 85%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+  }
+  .ea-msg.ai {
+    align-self: flex-start;
+    background: var(--ea-surface);
+    border: 1px solid var(--ea-border);
+  }
+  .ea-msg.user {
+    align-self: flex-end;
+    background: var(--ea-primary);
+    color: var(--ea-primary-fg);
+  }
+
+  /* XML Viewer */
+  .ea-xml-box {
+    background: #0f172a;
+    color: #cbd5e1;
+    font-family: var(--ea-mono);
+    font-size: 11.5px;
+    padding: 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+    max-height: 380px;
+    white-space: pre;
+    line-height: 1.5;
+  }
+
+  /* SVG Canvas */
+  .ea-canvas-wrap {
+    border: 1px solid var(--ea-border);
+    border-radius: 8px;
+    background: var(--ea-surface);
+    overflow-x: auto;
+    padding: 8px;
+  }
+  .ea-svg-node { cursor: pointer; transition: opacity 0.15s; }
+  .ea-svg-node:hover rect { stroke-width: 2.5px; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.12)); }
+
+  /* Toast */
+  .ea-toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.25s;
+    pointer-events: none;
+  }
+  .ea-toast.show { opacity: 1; transform: translateY(0); }
+  .ea-hide { display: none !important; }
+  .ea-flex { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ea-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .ea-muted { color: var(--ea-text-muted); font-size: 12px; }
+  .ea-mt-8 { margin-top: 8px; }
+  .ea-mt-12 { margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="ea-app" id="eaApp">
+  <!-- TOPBAR -->
+  <header class="ea-topbar">
+    <div class="ea-brand">
+      <div class="ea-logo">EA4</div>
+      <div>
+        <div class="ea-brand-title">EAFlow — แพลตฟอร์มสังเคราะห์สถาปัตยกรรมองค์กร</div>
+        <div class="ea-brand-sub">ArchiMate® 4 File-First • TOGAF® 10 ADM • LLM MCP Synthesis (Phase 1 Prototype)</div>
+      </div>
+    </div>
+    <div class="ea-top-controls">
+      <select class="ea-select" id="partitionSelect" title="Architecture Partitioning (TOGAF 10)">
+        <option value="all">Partition: ทั้งองค์กร (All Partitions)</option>
+        <option value="citizen">Partition: สายงานบริการประชาชน</option>
+        <option value="finance">Partition: สายงานบัญชีและการเงิน</option>
+      </select>
+      <div class="ea-pill-score warn" id="topScorePill">ความสมบูรณ์ Baseline: <strong id="topScoreVal">76%</strong></div>
+      <button class="ea-btn ea-btn-primary ea-btn-sm" onclick="navigate('xml')">ดูไฟล์ ArchiMate 4 XML</button>
+    </div>
+  </header>
+
+  <!-- PROGRESSIVE UX TIER BAR -->
+  <div class="ea-tier-bar">
+    <div class="ea-flex">
+      <strong>โหมดการใช้งาน (Progressive UX):</strong>
+      <div class="ea-tier-tabs">
+        <button class="ea-tier-btn" data-tier="1" onclick="setTier(1)">Tier 1: ผู้เชี่ยวชาญธุรกิจ / SME (No-Jargon)</button>
+        <button class="ea-tier-btn active" data-tier="2" onclick="setTier(2)">Tier 2: Domain Architect (Catalog &amp; Matrix)</button>
+        <button class="ea-tier-btn" data-tier="3" onclick="setTier(3)">Tier 3: Chief EA (Full ArchiMate 4 &amp; XML)</button>
+      </div>
+    </div>
+    <span class="ea-muted" id="tierHint">กำลังแสดงมุมมอง Domain Architect: จัดการ Catalogs, Cross-Domain Matrices และ Viewpoints</span>
+  </div>
+
+  <!-- MAIN SHELL -->
+  <div class="ea-shell">
+    <!-- SIDEBAR -->
+    <aside class="ea-sidebar">
+      <div class="ea-nav-section">TOGAF 10 ADM Workflow</div>
+      <button class="ea-nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+        <span>📊 ภาพรวม ADM &amp; Quality Gates</span>
+      </button>
+      <button class="ea-nav-item" data-page="intake" onclick="navigate('intake')">
+        <span>📥 เก็บข้อมูล &amp; สังเคราะห์ MCP</span>
+        <span class="ea-nav-count neutral">AI</span>
+      </button>
+      <button class="ea-nav-item" data-page="review" onclick="navigate('review')">
+        <span>✅ ตรวจสอบ &amp; อนุมัติ (HITL)</span>
+        <span class="ea-nav-count" id="navPendingBadge">5</span>
+      </button>
+
+      <div class="ea-nav-section">ArchiMate® 4 Repository</div>
+      <button class="ea-nav-item" data-page="catalog" onclick="navigate('catalog')" id="navCatalogBtn">
+        <span>🗂️ Catalogs &amp; Matrices</span>
+        <span class="ea-nav-count neutral" id="navElemCount">17</span>
+      </button>
+      <button class="ea-nav-item" data-page="viewpoints" onclick="navigate('viewpoints')">
+        <span>🗺️ แผนภาพ Viewpoints อัตโนมัติ</span>
+      </button>
+      <button class="ea-nav-item" data-page="xml" onclick="navigate('xml')" id="navXmlBtn">
+        <span>🧬 ArchiMate 4 XML &amp; Export</span>
+      </button>
+
+      <div class="ea-mcp-status">
+        <div><span class="ea-dot-live"></span><strong>EAFlow MCP Server</strong> (Mock)</div>
+        <div class="ea-muted" style="margin-top:3px;">
+          SSOT: <code>org-baseline.archimate4.xml</code><br>
+          Validator: Appendix B (v4.0) <strong>ON</strong><br>
+          Write Mode: <strong>Staging-First</strong>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <main class="ea-main" id="mainView"></main>
+  </div>
+</div>
+
+<div class="ea-toast" id="eaToast"></div>
+
+<script>
+// =========================================================================
+// 1. IN-MEMORY ARCHIMATE 4 MODEL STORE (SINGLE SOURCE OF TRUTH SIMULATION)
+// =========================================================================
+const DOMAIN_META = {
+  M: { name: 'Motivation', th: 'แรงจูงใจ/เป้าหมาย', badge: 'ea-badge-M', fill: '#f3e8ff', stroke: '#a855f7', text: '#6b21a8' },
+  S: { name: 'Strategy', th: 'กลยุทธ์/ขีดความสามารถ', badge: 'ea-badge-S', fill: '#ffedd5', stroke: '#f97316', text: '#9a3412' },
+  C: { name: 'Common', th: 'พฤติกรรม/บทบาทกลาง (v4)', badge: 'ea-badge-C', fill: '#f3f4f6', stroke: '#6b7280', text: '#374151' },
+  B: { name: 'Business', th: 'ธุรกิจ/หน่วยงาน', badge: 'ea-badge-B', fill: '#fef9c3', stroke: '#eab308', text: '#854d0e' },
+  A: { name: 'Application', th: 'แอปพลิเคชัน/ข้อมูล', badge: 'ea-badge-A', fill: '#dbeafe', stroke: '#3b82f6', text: '#1e40af' },
+  T: { name: 'Technology', th: 'เทคโนโลยี/โครงสร้างพื้นฐาน', badge: 'ea-badge-T', fill: '#dcfce7', stroke: '#22c55e', text: '#166534' },
+  I: { name: 'Implementation', th: 'Plateau/แผนงาน', badge: 'ea-badge-I', fill: '#fce7f3', stroke: '#ec4899', text: '#9d174d' }
+};
+
+// Simplified ArchiMate 4 Appendix B Rules for Interactive Validation Sandbox & Guardrails
+const APPENDIX_B_RULES = {
+  'BusinessActor->Role': ['Assignment', 'Association'],
+  'Role->Process': ['Assignment', 'Association'],
+  'ApplicationComponent->Process': ['Serving', 'Realization', 'Association'],
+  'ApplicationComponent->Service': ['Realization', 'Serving', 'Association'],
+  'ApplicationComponent->DataObject': ['Access', 'Association'],
+  'ApplicationComponent->ApplicationComponent': ['Flow', 'Serving', 'Composition', 'Aggregation', 'Association'],
+  'Node->ApplicationComponent': ['Serving', 'Realization', 'Assignment', 'Association'],
+  'SystemSoftware->ApplicationComponent': ['Serving', 'Realization', 'Association'],
+  'DataObject->BusinessObject': ['Realization', 'Association'],
+  'Process->BusinessObject': ['Access', 'Association'],
+  'Process->Capability': ['Realization', 'Serving', 'Association'],
+  'Capability->Goal': ['Realization', 'Influence', 'Association'],
+  'Stakeholder->Driver': ['Association'],
+  'Driver->Goal': ['Association', 'Influence'],
+  'Requirement->ApplicationComponent': ['Association'],
+  'ApplicationComponent->Requirement': ['Realization', 'Influence', 'Association'],
+  'Assessment->ApplicationComponent': ['Association'],
+  'Requirement->Assessment': ['Influence', 'Association']
+};
+
+const state = {
+  page: 'dashboard',
+  tier: 2,
+  partition: 'all',
+  intakeTab: 'mcp',
+  reviewTab: 'proposals',
+  catalogTab: 'elements',
+  matrixType: 'app-proc',
+  viewpoint: 'layered',
+  heatmap: 'domain',
+  selectedNodeId: null,
+  domainFilter: 'ALL',
+  searchQuery: '',
+  admPhases: [
+    { id: 'Pre', code: 'Preliminary', name: 'เตรียมความพร้อม & Principles', pct: 100, status: 'done', technique: 'Architecture Principles, Partitioning' },
+    { id: 'A', code: 'Phase A', name: 'Vision, Stakeholders & BTEP', pct: 95, status: 'done', technique: 'Stakeholder Grid, BTEP Readiness, Risk' },
+    { id: 'B', code: 'Phase B', name: 'Business Baseline', pct: 85, status: 'active', technique: 'Capability/Value Stream, Patterns' },
+    { id: 'C1', code: 'Phase C1', name: 'Data Baseline', pct: 70, status: 'active', technique: 'Interoperability, PDPA Risk' },
+    { id: 'C2', code: 'Phase C2', name: 'Application Baseline', pct: 75, status: 'active', technique: 'Interoperability, Patterns' },
+    { id: 'D', code: 'Phase D', name: 'Technology Baseline', pct: 60, status: 'active', technique: 'Infra Patterns, SPOF Risk' }
+  ],
+  elements: [
+    // Motivation
+    { id: 'el-m1', domain: 'M', type: 'Stakeholder', spec: '', name: 'ผู้บริหารระดับสูง / อธิบดี', partition: 'all', status: 'verified', criticality: 'Tier1', pdpa: 'Public', source: 'Request for Architecture Work.docx#p3', owner: 'Chief EA' },
+    { id: 'el-m2', domain: 'M', type: 'Goal', spec: '«Business Objective»', name: 'ยกระดับบริการดิจิทัล 100% ภายใน 3 ปี', partition: 'citizen', status: 'verified', criticality: 'Tier1', pdpa: 'Public', source: 'แผนยุทธศาสตร์ 2569-2571.pdf#p8', owner: 'Strategy Lead' },
+    { id: 'el-m3', domain: 'M', type: 'Principle', spec: '«Architecture Principle»', name: 'Data is a Shared Enterprise Asset', partition: 'all', status: 'verified', criticality: 'Tier1', pdpa: 'Internal', source: 'Architecture Principles.docx#Data-01', owner: 'Data Architect', meta: { statement: 'ข้อมูลหลักต้องใช้ร่วมกันผ่าน API กลาง ลดการคีย์ซ้ำ', rationale: 'ลดความคลาดเคลื่อนและต้นทุนจัดเก็บ', implications: 'ทุกระบบต้องเปิด Standard Data API' } },
+    { id: 'el-m4', domain: 'M', type: 'Assessment', spec: '«Risk»', name: 'ความเสี่ยงข้อมูลส่วนบุคคลรั่วไหลจากระบบเก่า', partition: 'citizen', status: 'verified', criticality: 'Tier1', pdpa: 'Sensitive-PII', source: 'Security-Risk-Register.xlsx#R04', owner: 'Security Officer' },
+    // Strategy
+    { id: 'el-s1', domain: 'S', type: 'Capability', spec: '', name: 'การรับคำร้องและอนุมัติบริการออนไลน์', partition: 'citizen', status: 'verified', criticality: 'Tier1', pdpa: 'Internal', source: 'Capability Assessment.docx#CAP-01', owner: 'Business Analyst', meta: { baseline_maturity: 2, target_maturity: 4 } },
+    { id: 'el-s2', domain: 'S', type: 'Capability', spec: '', name: 'การบริหารงบประมาณและจัดซื้อจัดจ้าง', partition: 'finance', status: 'verified', criticality: 'Tier1', pdpa: 'Internal', source: 'Capability Assessment.docx#CAP-02', owner: 'Business Analyst', meta: { baseline_maturity: 3, target_maturity: 4 } },
+    // Business & Common
+    { id: 'el-b1', domain: 'B', type: 'BusinessActor', spec: '«Organizational Unit»', name: 'กองบริการประชาชนดิจิทัล', partition: 'citizen', status: 'verified', criticality: 'Tier1', pdpa: 'Internal', source: 'Org-Chart-2026.pdf#p2', owner: 'Business Analyst' },
+    { id: 'el-c1', domain: 'C', type: 'Role', spec: '«Business Role»', name: 'เจ้าหน้าที่ตรวจสอบคำร้อง', partition: 'citizen', status: 'verified', criticality: 'Tier2', pdpa: 'Internal', source: 'SOP-Service-2026.pdf#p4', owner: 'Business Analyst' },
+    { id: 'el-c2', domain: 'C', type: 'Process', spec: '«Business Process»', name: 'กระบวนการรับคำร้องและยืนยันตัวตน (e-KYC)', partition: 'citizen', status: 'verified', criticality: 'Tier1', pdpa: 'Sensitive-PII', source: 'SOP-Service-2026.pdf#p6', owner: 'Business Analyst' },
+    { id: 'el-c3', domain: 'C', type: 'Process', spec: '«Business Process»', name: 'กระบวนการจัดซื้อจัดจ้างและเบิกจ่าย', partition: 'finance', status: 'verified', criticality: 'Tier1', pdpa: 'Confidential', source: 'SOP-Finance-2026.pdf#p11', owner: 'Business Analyst' },
+    { id: 'el-b2', domain: 'B', type: 'BusinessObject', spec: '', name: 'คำร้องขอรับบริการและเอกสารยืนยันตัวตน', partition: 'citizen', status: 'verified', criticality: 'Tier1', pdpa: 'Sensitive-PII', source: 'Phase B - Catalog', owner: 'Data Architect' },
+    // Application
+    { id: 'el-a1', domain: 'A', type: 'ApplicationComponent', spec: '«Physical Application Component»', name: 'ระบบบริการประชาชน (e-Service Portal)', partition: 'citizen', status: 'verified', criticality: 'Tier1', pdpa: 'Sensitive-PII', source: 'App-Portfolio-2026.xlsx#row4', owner: 'App Architect', meta: { lifecycle: 'Active', sla: '99.5%' } },
+    { id: 'el-a2', domain: 'A', type: 'ApplicationComponent', spec: '«Physical Application Component»', name: 'ระบบบัญชีและการเงิน (SAP S/4HANA)', partition: 'finance', status: 'verified', criticality: 'Tier1', pdpa: 'Confidential', source: 'App-Portfolio-2026.xlsx#row9', owner: 'App Architect', meta: { lifecycle: 'Active', sla: '99.9%' } },
+    { id: 'el-a3', domain: 'A', type: 'ApplicationComponent', spec: '«Physical Application Component»', name: 'ระบบยื่นคำร้องเดิม (Legacy Portal)', partition: 'citizen', status: 'disputed', criticality: 'Tier2', pdpa: 'Sensitive-PII', source: 'CMDB-Export.csv#row21', owner: 'Infra Engineer', meta: { lifecycle: 'Legacy (Conflict)' } },
+    { id: 'el-a4', domain: 'A', type: 'DataObject', spec: '', name: 'ฐานข้อมูลทะเบียนผู้รับบริการ (Citizen PII DB)', partition: 'citizen', status: 'verified', criticality: 'Tier1', pdpa: 'Sensitive-PII', source: 'Data-Catalog-2026.xlsx#D01', owner: 'Data Architect' },
+    { id: 'el-a5', domain: 'A', type: 'DataObject', spec: '', name: 'ข้อมูลใบสั่งซื้อและบัญชีแยกประเภท (GL/PO)', partition: 'finance', status: 'verified', criticality: 'Tier1', pdpa: 'Confidential', source: 'Data-Catalog-2026.xlsx#D04', owner: 'Data Architect' },
+    // Technology
+    { id: 'el-t1', domain: 'T', type: 'Node', spec: '«Physical Technology Component»', name: 'Government Cloud Cluster (GDCC-Prod)', partition: 'citizen', status: 'verified', criticality: 'Tier1', pdpa: 'Confidential', source: 'CMDB-Export.csv#row2', owner: 'Infra Engineer' },
+    { id: 'el-t2', domain: 'T', type: 'Node', spec: '«Physical Technology Component»', name: 'On-Premise Finance Server (VM-ERP-01)', partition: 'finance', status: 'verified', criticality: 'Tier1', pdpa: 'Confidential', source: 'CMDB-Export.csv#row14', owner: 'Infra Engineer' }
+  ],
+  relationships: [
+    { id: 'rel-1', type: 'Realization', source: 'el-s1', target: 'el-m2', sm: '1..*', tm: '1', label: 'ขับเคลื่อนเป้าหมาย' },
+    { id: 'rel-2', type: 'Assignment', source: 'el-b1', target: 'el-c1', sm: '1', tm: '1..*', label: 'มอบหมายบทบาท' },
+    { id: 'rel-3', type: 'Assignment', source: 'el-c1', target: 'el-c2', sm: '1..*', tm: '1..*', label: 'ปฏิบัติงาน' },
+    { id: 'rel-4', type: 'Realization', source: 'el-c2', target: 'el-s1', sm: '1..*', tm: '1', label: 'รองรับ Capability' },
+    { id: 'rel-5', type: 'Realization', source: 'el-c3', target: 'el-s2', sm: '1..*', tm: '1', label: 'รองรับ Capability' },
+    { id: 'rel-6', type: 'Serving', source: 'el-a1', target: 'el-c2', sm: '1', tm: '1..*', label: 'ให้บริการ e-KYC/คำร้อง' },
+    { id: 'rel-7', type: 'Serving', source: 'el-a2', target: 'el-c3', sm: '1', tm: '1..*', label: 'รองรับบัญชี/จัดซื้อ' },
+    { id: 'rel-8', type: 'Access', source: 'el-a1', target: 'el-a4', sm: '1', tm: '1', accessType: 'RW', label: 'Read/Write' },
+    { id: 'rel-9', type: 'Access', source: 'el-a2', target: 'el-a5', sm: '1', tm: '1', accessType: 'RW', label: 'Read/Write' },
+    { id: 'rel-10', type: 'Realization', source: 'el-a4', target: 'el-b2', sm: '1', tm: '1', label: 'จัดเก็บข้อมูลตรรกะ' },
+    { id: 'rel-11', type: 'Realization', source: 'el-t1', target: 'el-a1', sm: '1', tm: '1..*', label: 'โฮสต์บน Cloud' },
+    { id: 'rel-12', type: 'Realization', source: 'el-t2', target: 'el-a2', sm: '1', tm: '1', label: 'โฮสต์บน On-Prem' },
+    { id: 'rel-13', type: 'Association', source: 'el-m4', target: 'el-a3', sm: '1..*', tm: '1', label: 'ความเสี่ยงระบบเก่า' }
+  ],
+  // Staging Queue: New Proposals from LLM MCP
+  proposals: [
+    {
+      id: 'prop-1',
+      title: 'ระบบแจ้งเตือนและติดตามสถานะ (Notification Gateway)',
+      domain: 'A',
+      type: 'ApplicationComponent',
+      spec: '«Physical Application Component»',
+      partition: 'citizen',
+      criticality: 'Tier2',
+      pdpa: 'Internal',
+      confidence: 0.93,
+      togafRef: 'Phase C2 — Application Portfolio & Interface Catalog',
+      source: 'SOP-Service-2026.pdf #หน้า 14',
+      quote: '"เมื่อเจ้าหน้าที่อนุมัติคำร้องแล้ว ระบบ e-Service Portal จะส่งข้อความแจ้งเตือนประชาชนผ่าน Notification Gateway (SMS/LINE OA) โดยอัตโนมัติ"',
+      proposedRels: [
+        { type: 'Flow', source: 'el-a1', target: 'NEW', sm: '1', tm: '1', label: 'ส่งสถานะคำร้อง (REST API)' },
+        { type: 'Serving', source: 'NEW', target: 'el-c2', sm: '1', tm: '1..*', label: 'แจ้งเตือนผลคำร้อง' }
+      ],
+      status: 'pending'
+    },
+    {
+      id: 'prop-2',
+      title: 'มาตรการเข้ารหัสข้อมูลส่วนบุคคล (PDPA Encryption & Masking)',
+      domain: 'M',
+      type: 'Requirement',
+      spec: '«Control Measure»',
+      partition: 'citizen',
+      criticality: 'Tier1',
+      pdpa: 'Sensitive-PII',
+      confidence: 0.96,
+      togafRef: 'Requirements Catalog + Security Overlay (ArchiMate 4 Ch.14)',
+      source: 'PDPA-Compliance-Policy.pdf #ข้อ 4.2',
+      quote: '"ฐานข้อมูลทะเบียนผู้รับบริการทุกชุดที่มีเลขบัตรประชาชนต้องเข้ารหัส AES-256 ทั้ง At-Rest และ In-Transit พร้อม Audit Log การเข้าถึง"',
+      proposedRels: [
+        { type: 'Influence', source: 'NEW', target: 'el-m4', sm: '1..*', tm: '1', label: 'ลดความเสี่ยง (Mitigates)' }
+      ],
+      status: 'pending'
+    },
+    {
+      id: 'prop-3',
+      title: 'ศูนย์สำรองข้อมูลภัยพิบัติ (DR Site — นนทบุรี)',
+      domain: 'T',
+      type: 'Facility',
+      spec: '«Data Center Facility»',
+      partition: 'all',
+      criticality: 'Tier1',
+      pdpa: 'Confidential',
+      confidence: 0.89,
+      togafRef: 'Phase D — Environments & Locations',
+      source: 'BCP-DR-Plan-2026.docx #หน้า 7',
+      quote: '"ระบบ SAP S/4HANA และ GDCC-Prod ต้องมีการสำรองข้อมูลไปยังศูนย์สำรองข้อมูลภัยพิบัติ จ.นนทบุรี โดยมี RPO <= 15 นาที"',
+      proposedRels: [
+        { type: 'Association', source: 'NEW', target: 'el-t2', sm: '1', tm: '1..*', label: 'รองรับการกู้คืนระบบ' }
+      ],
+      status: 'pending'
+    }
+  ],
+  // Potential Duplicates
+  duplicates: [
+    {
+      id: 'dup-1',
+      similarity: 0.91,
+      existingId: 'el-a2',
+      existingName: 'ระบบบัญชีและการเงิน (SAP S/4HANA)',
+      existingSource: 'App-Portfolio-2026.xlsx (App Architect)',
+      incomingName: 'ระบบ ERP บัญชีกลาง SAP',
+      incomingSource: 'SOP-Finance-2026.pdf (Business Analyst)',
+      rationale: 'LLM ตรวจพบว่าทั้งสองชื่ออ้างถึงระบบจัดซื้อ/เบิกจ่ายและ GL/PO เดียวกัน แนะนำให้รวมเป็นรายการเดียวและคงชื่อเดิมเป็น Alias',
+      resolved: false
+    }
+  ],
+  // Cross-Domain Conflicts
+  conflicts: [
+    {
+      id: 'conf-1',
+      elementId: 'el-a3',
+      elementName: 'ระบบยื่นคำร้องเดิม (Legacy Portal)',
+      field: 'Lifecycle Status & Hosting',
+      sideA: { role: 'Business Analyst', claim: 'แจ้งว่ายกเลิกใช้งานแล้ว (Retired) ตั้งแต่ ม.ค. 2026', source: 'SOP-Service-2026.pdf#p2' },
+      sideB: { role: 'Infrastructure Engineer', claim: 'ยังพบการเปิดใช้งานจริงบน Prod VM-04 และมี Traffic 420 req/วัน', source: 'CMDB-Export.csv#row21' },
+      resolved: false
+    }
+  ],
+  // AI-Generated Targeted Follow-up Questions for SMEs
+  questions: [
+    {
+      id: 'q-1',
+      role: 'Infra / Cloud Engineer',
+      targetEl: 'el-a3',
+      question: 'ระบบ "Legacy Portal" ยังไม่ถูกเชื่อมโยงกับ Server/Node ที่โฮสต์จริงใน Technology Domain — ปัจจุบันรันอยู่บนเครื่องใดและมีแผนปลดระวางเมื่อใด?',
+      options: [
+        { label: 'รันอยู่บน Government Cloud Cluster (GDCC-Prod) ชั่วคราว (เตรียมปลด Q4)', rel: { type: 'Realization', source: 'el-t1', target: 'el-a3', sm: '1', tm: '1', label: 'โฮสต์ชั่วคราว' } },
+        { label: 'รันอยู่บน On-Premise Server (VM-ERP-01) เพื่อเก็บข้อมูลย้อนหลังแบบ Read-only', rel: { type: 'Realization', source: 'el-t2', target: 'el-a3', sm: '1', tm: '1', label: 'โฮสต์ Read-only' } }
+      ],
+      answered: false
+    },
+    {
+      id: 'q-2',
+      role: 'Application / Data Architect',
+      targetEl: 'el-a1',
+      question: 'ระบบ "e-Service Portal" มีการส่งข้อมูลค่าธรรมเนียมไปยัง "SAP S/4HANA" หรือไม่? (พบความเชื่อมโยงขาดหายระหว่างสายบริการประชาชนกับสายบัญชี)',
+      options: [
+        { label: 'มี — ส่งยอดรับชำระค่าธรรมเนียมแบบ Batch รายวันผ่าน SFTP/API (Flow)', rel: { type: 'Flow', source: 'el-a1', target: 'el-a2', sm: '1', tm: '1', label: 'ข้อมูลค่าธรรมเนียม (Daily API)' } },
+        { label: 'ไม่มี — เจ้าหน้าที่บัญชีดึงรายงานไปคีย์เอง (Manual Process)', rel: { type: 'Association', source: 'el-a1', target: 'el-c3', sm: '1', tm: '1', label: 'ส่งออกรายงาน Excel' } }
+      ],
+      answered: false
+    }
+  ],
+  // Git Commit History of Master ArchiMate 4 XML
+  commits: [
+    { hash: 'a81f2c', time: '2026-12-19 14:20', author: 'chief.ea@org.go.th', msg: 'Init Baseline Plateau + Preliminary Principles & Phase A Vision' },
+    { hash: 'b34d9e', time: '2026-12-19 16:05', author: 'ba.somchai@org.go.th', msg: 'Commit Phase B Business Processes & Capabilities (11 elements, Appendix B OK)' },
+    { hash: 'c72a10', time: '2026-12-20 08:15', author: 'app.nida@org.go.th', msg: 'Commit Phase C/D Core Apps, Data Objects & Cloud/On-Prem Nodes' }
+  ],
+  chatHistory: [
+    { who: 'ai', text: 'สวัสดีครับ ผมคือ **EAFlow AI Interview Co-pilot** (เชื่อมกับ EAFlow MCP Server) คุณสามารถเล่าการทำงานของระบบหรือกระบวนการในองค์กรด้วยภาษาธรรมดาได้เลยครับ ผมจะช่วยสกัดเป็นโครงสร้าง ArchiMate 4 พร้อมตรวจสอบความซ้ำซ้อนให้โดยอัตโนมัติ' }
+  ],
+  mcpLogs: [
+    { cls: 'ea-log-info', text: '[MCP Ready] เชื่อมต่อ EAFlow MCP Server v2.1 — โหลด ArchiMate 4 Appendix B Rules (100%)' },
+    { cls: 'ea-log-ok', text: '[Index Ready] Master XML: 18 elements, 13 relationships — Scoped Graph Retriever พร้อมทำงาน' }
+  ]
+};
+
+// =========================================================================
+// 2. COMPUTED METRICS & HELPER FUNCTIONS
+// =========================================================================
+function getPendingCount() {
+  const p = state.proposals.filter(x => x.status === 'pending').length;
+  const d = state.duplicates.filter(x => !x.resolved).length;
+  const c = state.conflicts.filter(x => !x.resolved).length;
+  return p + d + c;
+}
+
+function getOrphanElements() {
+  const connected = new Set();
+  state.relationships.forEach(r => { connected.add(r.source); connected.add(r.target); });
+  return state.elements.filter(el => {
+    if (el.domain === 'M' && (el.type === 'Principle' || el.type === 'Stakeholder')) return false;
+    // Check if an App has both Business serving and Tech hosting
+    if (el.type === 'ApplicationComponent') {
+      const hasTech = state.relationships.some(r => r.target === el.id && getEl(r.source)?.domain === 'T');
+      const hasBiz = state.relationships.some(r => r.source === el.id && (getEl(r.target)?.domain === 'C' || getEl(r.target)?.domain === 'B'));
+      return !(hasTech && hasBiz);
+    }
+    return !connected.has(el.id);
+  });
+}
+
+function computeScores() {
+  const totalEl = state.elements.length;
+  const orphans = getOrphanElements().length;
+  const traceability = Math.max(0, Math.min(100, Math.round(((totalEl - orphans) / totalEl) * 100)));
+  const unresolvedConflicts = state.conflicts.filter(x => !x.resolved).length + state.duplicates.filter(x => !x.resolved).length;
+  const hygiene = unresolvedConflicts === 0 ? 100 : Math.max(40, 100 - unresolvedConflicts * 20);
+  const verified = state.elements.filter(e => e.status === 'verified').length;
+  const evidence = Math.round((verified / totalEl) * 100);
+  const answeredQ = state.questions.filter(q => q.answered).length;
+  const templateCov = Math.min(100, 74 + answeredQ * 8 + state.proposals.filter(p => p.status === 'approved').length * 4);
+  const overall = Math.round((100 * 0.25) + (traceability * 0.25) + (hygiene * 0.20) + (evidence * 0.15) + (templateCov * 0.15));
+  return { overall, conformance: 100, traceability, hygiene, evidence, templateCov, orphans, unresolvedConflicts };
+}
+
+function getEl(id) { return state.elements.find(e => e.id === id); }
+
+function showToast(msg) {
+  const t = document.getElementById('eaToast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function addCommit(author, msg) {
+  const hash = Math.random().toString(16).slice(2, 8);
+  const now = new Date();
+  const ts = now.toISOString().slice(0, 16).replace('T', ' ');
+  state.commits.unshift({ hash, time: ts, author, msg });
+}
+
+function updateHeaderStats() {
+  const sc = computeScores();
+  const pill = document.getElementById('topScorePill');
+  document.getElementById('topScoreVal').textContent = sc.overall + '%';
+  pill.className = 'ea-pill-score' + (sc.overall >= 88 ? '' : ' warn');
+
+  const pending = getPendingCount();
+  const badge = document.getElementById('navPendingBadge');
+  badge.textContent = pending;
+  badge.className = 'ea-nav-count' + (pending === 0 ? ' ok' : '');
+  document.getElementById('navElemCount').textContent = state.elements.length;
+}
+
+function setTier(t) {
+  state.tier = t;
+  document.querySelectorAll('.ea-tier-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.tier) === t));
+  const hints = {
+    1: 'กำลังแสดงโหมด Tier 1 (No-Jargon): ซ่อนศัพท์ ArchiMate เน้นแบบฟอร์มภาษาง่าย, AI Interview และการตรวจสอบหลักฐาน',
+    2: 'กำลังแสดงโหมด Tier 2 (Domain Architect): จัดการ Smart Catalogs, Cross-Domain Matrices และ Auto Viewpoints',
+    3: 'กำลังแสดงโหมด Tier 3 (Chief EA): เปิดใช้งานครบทุกมุมมอง รวมถึง Appendix B Sandbox, Derivation Impact และ Raw ArchiMate 4 XML'
+  };
+  document.getElementById('tierHint').textContent = hints[t];
+  document.getElementById('navXmlBtn').style.opacity = t === 1 ? '0.55' : '1';
+  render();
+  showToast('สลับมุมมองเป็น Tier ' + t + ' แล้ว');
+}
+
+function navigate(page) {
+  state.page = page;
+  document.querySelectorAll('.ea-nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.page === page));
+  render();
+}
+
+document.getElementById('partitionSelect').addEventListener('change', (e) => {
+  state.partition = e.target.value;
+  render();
+  showToast('กรองข้อมูลตาม Partition: ' + e.target.options[e.target.selectedIndex].text);
+});
+
+function filteredElements() {
+  return state.elements.filter(e => {
+    if (state.partition !== 'all' && e.partition !== 'all' && e.partition !== state.partition) return false;
+    if (state.domainFilter !== 'ALL' && e.domain !== state.domainFilter) return false;
+    if (state.searchQuery && !e.name.toLowerCase().includes(state.searchQuery.toLowerCase()) && !e.type.toLowerCase().includes(state.searchQuery.toLowerCase())) return false;
+    return true;
+  });
+}
+
+// =========================================================================
+// 3. RENDERERS PER PAGE
+// =========================================================================
+function render() {
+  updateHeaderStats();
+  const main = document.getElementById('mainView');
+  if (state.page === 'dashboard') main.innerHTML = renderDashboard();
+  else if (state.page === 'intake') main.innerHTML = renderIntake();
+  else if (state.page === 'review') main.innerHTML = renderReview();
+  else if (state.page === 'catalog') main.innerHTML = renderCatalog();
+  else if (state.page === 'viewpoints') main.innerHTML = renderViewpoints();
+  else if (state.page === 'xml') main.innerHTML = renderXmlPage();
+}
+
+// --- PAGE 1: DASHBOARD & TOGAF 10 ADM TRACKER ---
+function renderDashboard() {
+  const sc = computeScores();
+  const openQs = state.questions.filter(q => !q.answered);
+  return `
+    <div class="ea-page-head">
+      <div>
+        <h2 class="ea-page-title">ภาพรวมความคืบหน้า TOGAF® 10 ADM &amp; คุณภาพไฟล์ ArchiMate® 4</h2>
+        <p class="ea-page-desc">Software Phase 1: Baseline-First Iteration — เป้าหมายคือสร้างไฟล์ ArchiMate 4 Baseline ขององค์กรที่สมบูรณ์และผ่าน 5 Quality Gates</p>
+      </div>
+      <div class="ea-flex">
+        <button class="ea-btn ea-btn-primary" onclick="navigate('intake')">+ นำเข้าเอกสาร / สังเคราะห์ด้วย LLM MCP</button>
+        <button class="ea-btn" onclick="navigate('review')">ตรวจรายการรออนุมัติ (${getPendingCount()})</button>
+      </div>
+    </div>
+
+    <div class="ea-grid-4">
+      <div class="ea-kpi">
+        <div class="ea-kpi-label">ความสมบูรณ์ Baseline รวม</div>
+        <div class="ea-kpi-val" style="color:${sc.overall>=88?'#059669':'#d97706'}">${sc.overall}%</div>
+        <div class="ea-kpi-sub">เกณฑ์รับรอง (Certified): ≥ 88%</div>
+      </div>
+      <div class="ea-kpi">
+        <div class="ea-kpi-label">ArchiMate 4 Elements</div>
+        <div class="ea-kpi-val">${state.elements.length}</div>
+        <div class="ea-kpi-sub">เชื่อมโยงแล้ว ${state.relationships.length} ความสัมพันธ์</div>
+      </div>
+      <div class="ea-kpi">
+        <div class="ea-kpi-label">รายการรอผู้เชี่ยวชาญอนุมัติ</div>
+        <div class="ea-kpi-val" style="color:${getPendingCount()>0?'#dc2626':'#059669'}">${getPendingCount()}</div>
+        <div class="ea-kpi-sub">AI Proposals + ซ้ำซ้อน + ขัดแย้ง</div>
+      </div>
+      <div class="ea-kpi">
+        <div class="ea-kpi-label">ArchiMate 4 Appendix B</div>
+        <div class="ea-kpi-val" style="color:#059669">100%</div>
+        <div class="ea-kpi-sub">0 Syntax/Relationship Errors</div>
+      </div>
+    </div>
+
+    <div class="ea-card">
+      <div class="ea-card-title">
+        <span>วงจรการทำงานตามมาตรฐาน TOGAF® 10 ADM (Baseline-First Iteration)</span>
+        <span class="ea-muted">คลิกแต่ละเฟสเพื่อไปยังหน้าเก็บข้อมูล/วิเคราะห์</span>
+      </div>
+      <div class="ea-adm-track">
+        ${state.admPhases.map(p => `
+          <div class="ea-adm-step ${p.status}" onclick="jumpAdmPhase('${p.id}')">
+            <div class="ea-between">
+              <span class="ea-adm-code">${p.code}</span>
+              <span style="font-size:11px;font-weight:700;">${p.pct}%</span>
+            </div>
+            <div class="ea-adm-name">${p.name}</div>
+            <div class="ea-bar"><div class="ea-bar-fill ${p.pct>=90?'green':''}" style="width:${p.pct}%"></div></div>
+            <div class="ea-muted" style="font-size:10.5px;margin-top:5px;">${p.technique}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="ea-grid-2">
+      <div class="ea-card">
+        <div class="ea-card-title">
+          <span>5 Automated Quality Gates (เกณฑ์รับรองไฟล์ ArchiMate 4)</span>
+          <button class="ea-btn ea-btn-sm" onclick="runAuditToast()">รัน Audit ซ้ำ</button>
+        </div>
+        ${renderGateRow('1. ArchiMate 4 Conformance (Appendix B + Multiplicity)', sc.conformance, 100, '0 Critical Errors')}
+        ${renderGateRow('2. Cross-Domain Traceability (No Orphans)', sc.traceability, 90, sc.orphans + ' รายการเชื่อมโยงยังไม่ครบ')}
+        ${renderGateRow('3. Entity Hygiene & Conflict-Free', sc.hygiene, 100, sc.unresolvedConflicts + ' รายการซ้ำซ้อน/ขัดแย้งค้างตรวจ')}
+        ${renderGateRow('4. Evidence & Provenance Coverage', sc.evidence, 85, 'แนบเอกสารอ้างอิงและผู้ยืนยันแล้ว')}
+        ${renderGateRow('5. TOGAF 10 Template Deliverables Coverage', sc.templateCov, 90, 'ครอบคลุม Catalogs & Matrices ที่เปิดใช้')}
+      </div>
+
+      <div class="ea-card">
+        <div class="ea-card-title">
+          <span>คำถามเก็บข้อมูลเพิ่มเติมที่ AI (MCP) สร้างให้ SME</span>
+          <span class="ea-badge ea-badge-A">เหลือ ${openQs.length} คำถาม</span>
+        </div>
+        <p class="ea-muted" style="margin-top:0;">MCP ตรวจพบจุดที่ความสัมพันธ์ข้ามโดเมนขาดหาย จึงสร้างคำถามภาษาง่ายส่งให้ผู้เชี่ยวชาญตอบเพื่อปิดช่องว่างอัตโนมัติ:</p>
+        ${openQs.length === 0
+          ? `<div style="padding:18px;text-align:center;background:#f0fdf4;border-radius:8px;color:#166534;font-weight:600;">🎉 ตอบคำถามติดตามผลครบทั้งหมดแล้ว! ความเชื่อมโยงข้ามโดเมนสมบูรณ์ขึ้นมาก</div>`
+          : openQs.map(q => `
+            <div style="border:1px solid var(--ea-border);border-radius:8px;padding:12px;margin-bottom:10px;background:var(--ea-surface-2);">
+              <div class="ea-between">
+                <span class="ea-badge ea-badge-B">มอบหมาย: ${q.role}</span>
+                <span class="ea-muted">Target: ${getEl(q.targetEl)?.name || ''}</span>
+              </div>
+              <div style="font-weight:600;margin:6px 0 8px;">${q.question}</div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                ${q.options.map((opt, idx) => `
+                  <button class="ea-btn ea-btn-sm" style="justify-content:flex-start;text-align:left;" onclick="answerFollowup('${q.id}', ${idx})">
+                    ➕ เลือกคำตอบนี้: ${opt.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderGateRow(label, val, target, note) {
+  const pass = val >= target;
+  return `
+    <div style="margin-bottom:11px;">
+      <div class="ea-between" style="font-size:12.5px;margin-bottom:3px;">
+        <span style="font-weight:600;">${label}</span>
+        <span style="font-weight:700;color:${pass?'#059669':'#d97706'}">${val}% ${pass?'✓ ผ่าน':'(เป้า ≥ '+target+'%)'}</span>
+      </div>
+      <div class="ea-bar"><div class="ea-bar-fill ${pass?'green':'amber'}" style="width:${val}%"></div></div>
+      <div class="ea-muted" style="font-size:11px;margin-top:2px;">${note}</div>
+    </div>
+  `;
+}
+
+function jumpAdmPhase(id) {
+  if (id === 'Pre' || id === 'A') { state.intakeTab = 'form'; navigate('intake'); }
+  else { state.intakeTab = 'mcp'; navigate('intake'); }
+  showToast('เปิดพื้นที่ทำงานสำหรับ TOGAF 10 ADM: ' + id);
+}
+
+function runAuditToast() {
+  const sc = computeScores();
+  showToast('รัน MCP run_completeness_audit สำเร็จ — คะแนนรวม ' + sc.overall + '% (Orphans: ' + sc.orphans + ')');
+  render();
+}
+
+function answerFollowup(qId, optIdx) {
+  const q = state.questions.find(x => x.id === qId);
+  if (!q || q.answered) return;
+  const chosen = q.options[optIdx];
+  q.answered = true;
+  const newRel = { id: 'rel-' + (state.relationships.length + 1), ...chosen.rel };
+  state.relationships.push(newRel);
+  addCommit('sme.expert@org.go.th', `Answer MCP follow-up ${qId}: add ${newRel.type} (${getEl(newRel.source)?.name} -> ${getEl(newRel.target)?.name})`);
+  // Bump Phase D & C2 progress
+  state.admPhases.forEach(p => { if (p.id === 'D' || p.id === 'C2') p.pct = Math.min(100, p.pct + 12); });
+  showToast('บันทึกคำตอบลงไฟล์ ArchiMate 4 แล้ว! (+1 Relationship ผ่าน Appendix B)');
+  render();
+}
+
+// --- PAGE 2: GUIDED INTAKE & LLM MCP SYNTHESIS ---
+function renderIntake() {
+  return `
+    <div class="ea-page-head">
+      <div>
+        <h2 class="ea-page-title">รวบรวมข้อมูล (TOGAF 10 Templates) &amp; สังเคราะห์ด้วย LLM MCP</h2>
+        <p class="ea-page-desc">ผู้เชี่ยวชาญไม่ต้องจำสัญลักษณ์ ArchiMate — กรอกฟอร์มภาษาง่าย อัปโหลดเอกสาร หรือคุยกับ AI Co-pilot เพื่อเสนอข้อมูลเข้า Staging</p>
+      </div>
+    </div>
+
+    <div class="ea-tabs">
+      <button class="ea-tab ${state.intakeTab==='mcp'?'active':''}" onclick="state.intakeTab='mcp';render()">🤖 อัปโหลดเอกสาร &amp; สังเคราะห์ผ่าน LLM MCP</button>
+      <button class="ea-tab ${state.intakeTab==='form'?'active':''}" onclick="state.intakeTab='form';render()">📝 แบบฟอร์ม TOGAF 10 ภาษาง่าย (No-Jargon)</button>
+      <button class="ea-tab ${state.intakeTab==='chat'?'active':''}" onclick="state.intakeTab='chat';render()">💬 AI สัมภาษณ์เก็บข้อมูล (Conversational)</button>
+    </div>
+
+    ${state.intakeTab === 'mcp' ? renderMcpIntake() : state.intakeTab === 'form' ? renderTogafForm() : renderAiChat()}
+  `;
+}
+
+function renderMcpIntake() {
+  return `
+    <div class="ea-grid-2">
+      <div class="ea-card">
+        <div class="ea-card-title">
+          <span>เลือกเอกสารตัวอย่างเพื่อจำลองการสังเคราะห์ด้วย LLM + MCP</span>
+        </div>
+        <p class="ea-muted" style="margin-top:0;">คลิกปุ่มด้านล่างเพื่อดูการทำงานจริงของ <strong>EAFlow MCP Server</strong> ตั้งแต่สกัดเอกสาร ตรวจซ้ำ ทดสอบกฎ Appendix B (พร้อม Self-Correction) จนส่งเข้า Staging:</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="border:1px solid var(--ea-border);border-radius:8px;padding:12px;" class="ea-between">
+            <div>
+              <strong>📄 OpenAPI-Payment-Gateway-v2.yaml</strong>
+              <div class="ea-muted">โดเมน: Application &amp; Data • แม่แบบ: Phase C2 Interface Catalog</div>
+            </div>
+            <button class="ea-btn ea-btn-primary ea-btn-sm" onclick="simulateMcpIngest('api')">▶ สังเคราะห์ด้วย MCP</button>
+          </div>
+          <div style="border:1px solid var(--ea-border);border-radius:8px;padding:12px;" class="ea-between">
+            <div>
+              <strong>📄 Strategic-AI-Governance-Plan.pdf</strong>
+              <div class="ea-muted">โดเมน: Motivation &amp; Strategy • แม่แบบ: Architecture Principles &amp; Vision</div>
+            </div>
+            <button class="ea-btn ea-btn-primary ea-btn-sm" onclick="simulateMcpIngest('strategy')">▶ สังเคราะห์ด้วย MCP</button>
+          </div>
+          <div style="border:1px solid var(--ea-border);border-radius:8px;padding:12px;" class="ea-between">
+            <div>
+              <strong>📄 Network-Firewall-Zone-2026.xlsx</strong>
+              <div class="ea-muted">โดเมน: Technology &amp; Security • แม่แบบ: Phase D Network &amp; Risk Overlay</div>
+            </div>
+            <button class="ea-btn ea-btn-primary ea-btn-sm" onclick="simulateMcpIngest('infra')">▶ สังเคราะห์ด้วย MCP</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ea-card">
+        <div class="ea-card-title">
+          <span>EAFlow MCP Server — Live Tool Execution &amp; Guardrail Trace</span>
+          <span class="ea-badge ea-badge-T">Staging-First ON</span>
+        </div>
+        <div class="ea-mcp-console" id="mcpConsole">
+          ${state.mcpLogs.map(l => `<div class="${l.cls}">${l.text}</div>`).join('')}
+        </div>
+        <div class="ea-between ea-mt-8">
+          <span class="ea-muted">ทุกข้อเสนอจาก LLM จะถูกพักไว้ที่หน้า "ตรวจสอบ &amp; อนุมัติ (HITL)"</span>
+          <button class="ea-btn ea-btn-sm" onclick="navigate('review')">ไปที่หน้าอนุมัติ (${getPendingCount()}) →</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function simulateMcpIngest(kind) {
+  const presets = {
+    api: {
+      doc: 'OpenAPI-Payment-Gateway-v2.yaml',
+      persona: 'prompt_app_data_synthesizer',
+      proposal: {
+        id: 'prop-' + Date.now(),
+        title: 'API กลางรับชำระค่าธรรมเนียม (GovPay Interface)',
+        domain: 'A',
+        type: 'ApplicationInterface',
+        spec: '«Application-to-Application Interface»',
+        partition: 'finance',
+        criticality: 'Tier1',
+        pdpa: 'Confidential',
+        confidence: 0.95,
+        togafRef: 'Phase C2 — Interface Catalog',
+        source: 'OpenAPI-Payment-Gateway-v2.yaml #paths:/v2/payments',
+        quote: '"POST /v2/payments — ช่องทางเชื่อมต่อระหว่าง e-Service Portal กับระบบบัญชีกลาง SAP S/4HANA รองรับ OAuth2 + mTLS"',
+        proposedRels: [
+          { type: 'Serving', source: 'NEW', target: 'el-a1', sm: '1', tm: '1..*', label: 'ให้บริการชำระเงิน' },
+          { type: 'Flow', source: 'NEW', target: 'el-a2', sm: '1', tm: '1', label: 'ส่งใบเสร็จรับเงินอิเล็กทรอนิกส์' }
+        ],
+        status: 'pending'
+      },
+      badTry: 'LLM เสนอ Element ชนิด "ApplicationInteraction" (ArchiMate 3.2 เก่า)'
+    },
+    strategy: {
+      doc: 'Strategic-AI-Governance-Plan.pdf',
+      persona: 'prompt_strategy_motivation_synthesizer',
+      proposal: {
+        id: 'prop-' + Date.now(),
+        title: 'หลักการ Cloud-Smart & API-First Architecture',
+        domain: 'M',
+        type: 'Principle',
+        spec: '«Architecture Principle»',
+        partition: 'all',
+        criticality: 'Tier1',
+        pdpa: 'Public',
+        confidence: 0.92,
+        togafRef: 'Preliminary — Architecture Principles.docx',
+        source: 'Strategic-AI-Governance-Plan.pdf #หน้า 5',
+        quote: '"ทุกระบบงานใหม่ต้องออกแบบให้รองรับการทำงานบนคลาวด์ภาครัฐและเปิดเผยข้อมูลผ่านมาตรฐาน OpenAPI 3.1"',
+        proposedRels: [
+          { type: 'Influence', source: 'NEW', target: 'el-m2', sm: '1', tm: '1..*', label: 'สนับสนุนเป้าหมายดิจิทัล' }
+        ],
+        status: 'pending'
+      },
+      badTry: 'LLM เสนอ Element ชนิด "Constraint" (ถูกยกเลิกใน ArchiMate 4)'
+    },
+    infra: {
+      doc: 'Network-Firewall-Zone-2026.xlsx',
+      persona: 'prompt_tech_physical_synthesizer',
+      proposal: {
+        id: 'prop-' + Date.now(),
+        title: 'เครือข่าย DMZ & Zero-Trust Firewall Zone',
+        domain: 'T',
+        type: 'CommunicationNetwork',
+        spec: '«Security Zone Network»',
+        partition: 'all',
+        criticality: 'Tier1',
+        pdpa: 'Confidential',
+        confidence: 0.91,
+        togafRef: 'Phase D — Network and Communications',
+        source: 'Network-Firewall-Zone-2026.xlsx #Row 18',
+        quote: '"ทราฟฟิกจากอินเทอร์เน็ตเข้าสู่ GDCC-Prod ต้องผ่าน WAF และ Zero-Trust DMZ Firewall เพื่อป้องกันการโจมตีชั้นแอปพลิเคชัน"',
+        proposedRels: [
+          { type: 'Association', source: 'NEW', target: 'el-t1', sm: '1', tm: '1..*', label: 'เชื่อมต่อเครือข่ายปลอดภัย' }
+        ],
+        status: 'pending'
+      },
+      badTry: 'LLM เสนอ Aggregation จาก Path -> Node (ถูกเปลี่ยนเป็น Realization ใน ArchiMate 4)'
+    }
+  };
+  const job = presets[kind];
+  const steps = [
+    { cls: 'ea-log-info', text: `> [MCP Tool] ingest_source_document("${job.doc}") — แยกข้อความและสร้าง Citation Index` },
+    { cls: 'ea-log-info', text: `> [MCP Prompt] โหลดบทบาท ${job.persona} + Scoped Subgraph Context` },
+    { cls: 'ea-log-ok',   text: `> [MCP Tool] search_existing_elements() — ไม่พบชื่อซ้ำ (Max similarity 0.41)` },
+    { cls: 'ea-log-err',  text: `> [Appendix B Guardrail] REJECT: ${job.badTry}` },
+    { cls: 'ea-log-warn', text: `> [Self-Correction] MCP ส่ง Hint มาตรฐาน ArchiMate 4 -> LLM ปรับแก้เป็น ${job.proposal.type} ${job.proposal.spec}` },
+    { cls: 'ea-log-ok',   text: `> [MCP Tool] propose_element + propose_relationship -> PASS Appendix B! ส่งเข้า Staging Queue สำเร็จ` }
+  ];
+
+  let i = 0;
+  function tick() {
+    if (i < steps.length) {
+      state.mcpLogs.push(steps[i]);
+      i++;
+      render();
+      const box = document.getElementById('mcpConsole');
+      if (box) box.scrollTop = box.scrollHeight;
+      setTimeout(tick, 320);
+    } else {
+      state.proposals.unshift(job.proposal);
+      updateHeaderStats();
+      render();
+      showToast('MCP สังเคราะห์เสร็จสิ้น! เพิ่ม 1 ข้อเสนอใหม่เข้าหน้าตรวจสอบ (HITL)');
+    }
+  }
+  tick();
+}
+
+function renderTogafForm() {
+  return `
+    <div class="ea-card">
+      <div class="ea-card-title">
+        <span>แบบฟอร์มเก็บข้อมูลภาษาง่ายตามแม่แบบ TOGAF® 10 (Smart Intake Form)</span>
+        <span class="ea-badge ea-badge-B">ไม่ต้องรู้ศัพท์ ArchiMate</span>
+      </div>
+      <p class="ea-muted" style="margin-top:0;">กรอกข้อมูลตามภาษาธุรกิจที่คุ้นเคย ระบบจะแปลงเป็น ArchiMate 4 Element + Profile Attributes และตรวจสอบกฎให้อัตโนมัติ:</p>
+      <div class="ea-form-grid">
+        <div class="ea-field">
+          <label>1. หมวดแม่แบบ TOGAF 10 ที่ต้องการบันทึก</label>
+          <select class="ea-input" id="fKind">
+            <option value="app">Phase C2: ระบบแอปพลิเคชัน (Application Portfolio Catalog)</option>
+            <option value="proc">Phase B: กระบวนการทำงาน (Process/Event/Product Catalog)</option>
+            <option value="data">Phase C1: ชุดข้อมูลองค์กร (Data Entity Catalog)</option>
+            <option value="tech">Phase D: เซิร์ฟเวอร์ / คลาวด์ (Technology Portfolio Catalog)</option>
+            <option value="prin">Preliminary: หลักการสถาปัตยกรรม (Architecture Principles)</option>
+          </select>
+        </div>
+        <div class="ea-field">
+          <label>2. ชื่อรายการ (ภาษาไทยหรืออังกฤษ)</label>
+          <input class="ea-input" id="fName" placeholder="เช่น ระบบคลังข้อมูลกลาง (Enterprise Data Warehouse)">
+        </div>
+        <div class="ea-field">
+          <label>3. สายงาน / Architecture Partition</label>
+          <select class="ea-input" id="fPartition">
+            <option value="citizen">สายงานบริการประชาชน</option>
+            <option value="finance">สายงานบัญชีและการเงิน</option>
+            <option value="all">ใช้ร่วมกันทั้งองค์กร (Enterprise-wide)</option>
+          </select>
+        </div>
+        <div class="ea-field">
+          <label>4. ระดับความสำคัญ &amp; ชั้นความลับข้อมูล (PDPA)</label>
+          <select class="ea-input" id="fPdpa">
+            <option value="Sensitive-PII">ข้อมูลส่วนบุคคลอ่อนไหว (Sensitive-PII)</option>
+            <option value="Confidential">ความลับองค์กร (Confidential)</option>
+            <option value="Internal">ใช้ภายใน (Internal)</option>
+            <option value="Public">สาธารณะ (Public)</option>
+          </select>
+        </div>
+      </div>
+      <div class="ea-field ea-mt-12">
+        <label>5. เชื่อมโยงกับรายการที่มีอยู่ในองค์กร (ระบบเลือกความสัมพันธ์ ArchiMate 4 ที่ถูกต้องให้อัตโนมัติ)</label>
+        <select class="ea-input" id="fLinkTo">
+          <option value="">— ยังไม่เชื่อมโยง (ให้ AI เสนอภายหลัง) —</option>
+          ${state.elements.map(e => `<option value="${e.id}">[${DOMAIN_META[e.domain].th}] ${e.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="ea-field ea-mt-12">
+        <label>6. เอกสารอ้างอิง / รายละเอียดเพิ่มเติม (Evidence &amp; Rationale)</label>
+        <textarea class="ea-textarea" id="fNote" placeholder="ระบุเอกสารอ้างอิง ผู้ดูแลระบบ หรือข้อจำกัดสำคัญ..."></textarea>
+      </div>
+      <div class="ea-mt-12 ea-flex">
+        <button class="ea-btn ea-btn-primary" onclick="submitTogafForm()">บันทึกเข้าสู่ ArchiMate 4 Repository</button>
+        <span class="ea-muted" id="formMappingPreview">ระบบจะสร้าง ArchiMate 4 Element พร้อม ProvenanceProfile และ Git Commit อัตโนมัติ</span>
+      </div>
+    </div>
+  `;
+}
+
+function submitTogafForm() {
+  const kind = document.getElementById('fKind').value;
+  const name = document.getElementById('fName').value.trim();
+  if (!name) { showToast('กรุณากรอกชื่อรายการก่อนบันทึก'); return; }
+  const partition = document.getElementById('fPartition').value;
+  const pdpa = document.getElementById('fPdpa').value;
+  const linkTo = document.getElementById('fLinkTo').value;
+  const note = document.getElementById('fNote').value.trim() || 'บันทึกผ่าน TOGAF 10 Smart Form';
+
+  const map = {
+    app:  { domain: 'A', type: 'ApplicationComponent', spec: '«Physical Application Component»' },
+    proc: { domain: 'C', type: 'Process', spec: '«Business Process»' },
+    data: { domain: 'A', type: 'DataObject', spec: '' },
+    tech: { domain: 'T', type: 'Node', spec: '«Physical Technology Component»' },
+    prin: { domain: 'M', type: 'Principle', spec: '«Architecture Principle»' }
+  }[kind];
+
+  const newId = 'el-u' + (state.elements.length + 1);
+  state.elements.push({
+    id: newId, domain: map.domain, type: map.type, spec: map.spec,
+    name, partition, status: 'verified', criticality: 'Tier2', pdpa,
+    source: 'Smart Form (' + note.slice(0, 40) + ')', owner: 'Current User'
+  });
+
+  if (linkTo) {
+    const target = getEl(linkTo);
+    let relType = 'Association';
+    if (map.type === 'ApplicationComponent' && target.type === 'Process') relType = 'Serving';
+    else if (map.type === 'ApplicationComponent' && target.type === 'DataObject') relType = 'Access';
+    else if (map.type === 'Node' && target.type === 'ApplicationComponent') relType = 'Realization';
+    state.relationships.push({ id: 'rel-' + (state.relationships.length + 1), type: relType, source: newId, target: linkTo, sm: '1', tm: '1..*', label: 'เชื่อมโยงจาก Smart Form' });
+  }
+  addCommit('user@org.go.th', `Add ${map.type} "${name}" via TOGAF 10 Guided Form`);
+  showToast(`บันทึก "${name}" เป็น ArchiMate 4 (${map.type}) ลง Master XML เรียบร้อย!`);
+  navigate('catalog');
+}
+
+function renderAiChat() {
+  return `
+    <div class="ea-card">
+      <div class="ea-card-title">
+        <span>💬 AI Interview Co-pilot (ตอบภาษาธรรมดา → AI สกัดเป็น ArchiMate 4 ผ่าน MCP)</span>
+        <span class="ea-badge ea-badge-A">No-Jargon Mode</span>
+      </div>
+      <div class="ea-chat-box" id="chatBox">
+        ${state.chatHistory.map(m => `<div class="ea-msg ${m.who}">${m.text}</div>`).join('')}
+      </div>
+      <div class="ea-flex" style="margin-bottom:8px;">
+        <span class="ea-muted">ลองคลิกคำตอบตัวอย่าง:</span>
+        <button class="ea-btn ea-btn-sm" onclick="sendChatPreset(1)">"เจ้าหน้าที่ใช้ระบบ e-Office อนุมัติเอกสารภายในและเก็บไฟล์ลง NAS กลาง"</button>
+        <button class="ea-btn ea-btn-sm" onclick="sendChatPreset(2)">"ระบบ e-Service ต้องเชื่อมกับฐานข้อมูลทะเบียนราษฎร์ภายนอกผ่าน API Gateway"</button>
+      </div>
+      <div class="ea-flex">
+        <input class="ea-input" id="chatInput" style="flex:1;" placeholder="พิมพ์เล่ากระบวนการ ระบบ หรือปัญหาที่พบในงานของคุณ..." onkeydown="if(event.key==='Enter')sendChatCustom()">
+        <button class="ea-btn ea-btn-primary" onclick="sendChatCustom()">ส่งให้ AI สังเคราะห์</button>
+      </div>
+    </div>
+  `;
+}
+
+function sendChatPreset(n) {
+  const txt = n === 1
+    ? 'เจ้าหน้าที่ใช้ระบบ e-Office อนุมัติเอกสารภายในและเก็บไฟล์ลง NAS กลาง'
+    : 'ระบบ e-Service ต้องเชื่อมกับฐานข้อมูลทะเบียนราษฎร์ภายนอกผ่าน API Gateway';
+  processChat(txt, n);
+}
+function sendChatCustom() {
+  const inp = document.getElementById('chatInput');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  processChat(txt, 0);
+}
+function processChat(txt, preset) {
+  state.chatHistory.push({ who: 'user', text: txt });
+  const prop = preset === 1 ? {
+    id: 'prop-chat-' + Date.now(),
+    title: 'ระบบสารบรรณอิเล็กทรอนิกส์ (e-Office)',
+    domain: 'A', type: 'ApplicationComponent', spec: '«Physical Application Component»',
+    partition: 'all', criticality: 'Tier2', pdpa: 'Internal', confidence: 0.91,
+    togafRef: 'Phase C2 — Application Portfolio Catalog',
+    source: 'AI Interview Session (วันนี้)', quote: `"${txt}"`,
+    proposedRels: [{ type: 'Serving', source: 'NEW', target: 'el-c1', sm: '1', tm: '1..*', label: 'รองรับงานอนุมัติเอกสาร' }],
+    status: 'pending'
+  } : {
+    id: 'prop-chat-' + Date.now(),
+    title: preset === 2 ? 'ระบบ API Gateway เชื่อมทะเบียนราษฎร์' : 'องค์ประกอบใหม่จากบทสัมภาษณ์: ' + txt.slice(0, 35),
+    domain: 'A', type: 'ApplicationComponent', spec: '«Logical Application Component»',
+    partition: 'citizen', criticality: 'Tier1', pdpa: 'Sensitive-PII', confidence: 0.88,
+    togafRef: 'Phase C2 — Interface & Application Catalog',
+    source: 'AI Interview Session (วันนี้)', quote: `"${txt}"`,
+    proposedRels: [{ type: 'Flow', source: 'el-a1', target: 'NEW', sm: '1', tm: '1', label: 'ตรวจสอบสิทธิผ่าน API' }],
+    status: 'pending'
+  };
+  state.proposals.unshift(prop);
+  state.chatHistory.push({
+    who: 'ai',
+    text: `รับทราบครับ! ผมเรียก MCP ตรวจสอบชื่อซ้ำและกฎ Appendix B แล้ว จึงสกัดเป็นข้อเสนอ: <strong>${prop.title}</strong> (${prop.type} ${prop.spec}) พร้อมความสัมพันธ์ ${prop.proposedRels.length} เส้น ส่งไปรอคุณยืนยันที่หน้า <strong>"ตรวจสอบ &amp; อนุมัติ (HITL)"</strong> เรียบร้อยครับ`
+  });
+  showToast('AI สกัดข้อมูลจากบทสัมภาษณ์เข้า Staging แล้ว!');
+  render();
+  const box = document.getElementById('chatBox');
+  if (box) box.scrollTop = box.scrollHeight;
+}
+
+// --- PAGE 3: HITL REVIEW & CONFLICT WORKBENCH ---
+function renderReview() {
+  const pendProps = state.proposals.filter(p => p.status === 'pending');
+  const pendDups = state.duplicates.filter(d => !d.resolved);
+  const pendConfs = state.conflicts.filter(c => !c.resolved);
+
+  return `
+    <div class="ea-page-head">
+      <div>
+        <h2 class="ea-page-title">ตรวจสอบและอนุมัติผลสังเคราะห์ (Human-in-the-Loop Workbench)</h2>
+        <p class="ea-page-desc">LLM ไม่สามารถเขียนทับไฟล์ ArchiMate 4 หลักได้โดยตรง — ผู้เชี่ยวชาญตรวจสอบหลักฐานอ้างอิง เคลียร์ชื่อซ้ำ/ข้อขัดแย้ง แล้วกด Commit</p>
+      </div>
+      ${pendProps.length > 0 ? `<button class="ea-btn ea-btn-success" onclick="approveAllProposals()">✓ อนุมัติข้อเสนอใหม่ทั้งหมด (${pendProps.length})</button>` : ''}
+    </div>
+
+    <div class="ea-tabs">
+      <button class="ea-tab ${state.reviewTab==='proposals'?'active':''}" onclick="state.reviewTab='proposals';render()">✨ ข้อเสนอใหม่จาก AI (${pendProps.length})</button>
+      <button class="ea-tab ${state.reviewTab==='duplicates'?'active':''}" onclick="state.reviewTab='duplicates';render()">🔁 สงสัยซ้ำซ้อน / Dedupe (${pendDups.length})</button>
+      <button class="ea-tab ${state.reviewTab==='conflicts'?'active':''}" onclick="state.reviewTab='conflicts';render()">⚠️ ข้อมูลขัดแย้งข้ามฝ่าย (${pendConfs.length})</button>
+    </div>
+
+    ${state.reviewTab === 'proposals' ? renderProposalsTab(pendProps)
+      : state.reviewTab === 'duplicates' ? renderDuplicatesTab(pendDups)
+      : renderConflictsTab(pendConfs)}
+  `;
+}
+
+function renderProposalsTab(list) {
+  if (list.length === 0) {
+    return `<div class="ea-card" style="text-align:center;padding:32px;">
+      <div style="font-size:28px;">✅</div>
+      <div style="font-weight:700;margin-top:6px;">ไม่มีข้อเสนอใหม่ค้างตรวจสอบแล้ว</div>
+      <p class="ea-muted">คุณสามารถลองกด "สังเคราะห์ด้วย MCP" ในหน้าเก็บข้อมูลเพื่อสร้างข้อเสนอเพิ่มเติมได้</p>
+      <button class="ea-btn ea-btn-primary ea-btn-sm" onclick="state.intakeTab='mcp';navigate('intake')">ไปหน้าสังเคราะห์เอกสารด้วย MCP</button>
+    </div>`;
+  }
+  return list.map(p => `
+    <div class="ea-card">
+      <div class="ea-between">
+        <div class="ea-flex">
+          <span class="ea-badge ${DOMAIN_META[p.domain].badge}">${p.domain} • ${DOMAIN_META[p.domain].name}</span>
+          <strong style="font-size:15px;">${p.title}</strong>
+          ${state.tier >= 2 ? `<code style="font-size:11.5px;background:var(--ea-surface-2);padding:2px 6px;border-radius:5px;">${p.type} ${p.spec}</code>` : ''}
+        </div>
+        <div class="ea-flex">
+          <span class="ea-badge ea-badge-T">Appendix B: PASS</span>
+          <span class="ea-badge ea-badge-A">Confidence: ${Math.round(p.confidence*100)}%</span>
+        </div>
+      </div>
+      <div class="ea-muted ea-mt-8">แม่แบบ TOGAF 10: <strong>${p.togafRef}</strong> • ชั้นข้อมูล PDPA: <strong>${p.pdpa}</strong></div>
+      <div class="ea-evidence">
+        <strong>📎 หลักฐานอ้างอิงต้นฉบับ (${p.source}):</strong><br>${p.quote}
+      </div>
+      <div style="font-size:12px;margin:8px 0;">
+        <strong>ความสัมพันธ์ที่ AI เสนอเชื่อมโยง:</strong>
+        ${p.proposedRels.map(r => {
+          const sName = r.source === 'NEW' ? p.title : (getEl(r.source)?.name || r.source);
+          const tName = r.target === 'NEW' ? p.title : (getEl(r.target)?.name || r.target);
+          return `<div style="margin-top:3px;">• <em>${sName}</em> —<strong>[${r.type} ${r.sm}..${r.tm}]</strong>→ <em>${tName}</em> (${r.label})</div>`;
+        }).join('')}
+      </div>
+      <div class="ea-flex ea-mt-12">
+        <button class="ea-btn ea-btn-success ea-btn-sm" onclick="decideProposal('${p.id}', 'approved')">✓ อนุมัติ &amp; Commit ลง ArchiMate 4 XML</button>
+        <button class="ea-btn ea-btn-danger ea-btn-sm" onclick="decideProposal('${p.id}', 'rejected')">✕ ปฏิเสธข้อเสนอนี้</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function decideProposal(id, decision) {
+  const p = state.proposals.find(x => x.id === id);
+  if (!p || p.status !== 'pending') return;
+  p.status = decision;
+  if (decision === 'approved') {
+    const newId = 'el-mcp-' + (state.elements.length + 1);
+    state.elements.push({
+      id: newId, domain: p.domain, type: p.type, spec: p.spec,
+      name: p.title, partition: p.partition, status: 'verified',
+      criticality: p.criticality, pdpa: p.pdpa, source: p.source, owner: 'Approved via HITL'
+    });
+    p.proposedRels.forEach(r => {
+      state.relationships.push({
+        id: 'rel-' + (state.relationships.length + 1),
+        type: r.type,
+        source: r.source === 'NEW' ? newId : r.source,
+        target: r.target === 'NEW' ? newId : r.target,
+        sm: r.sm, tm: r.tm, label: r.label
+      });
+    });
+    addCommit('chief.ea@org.go.th', `Approve MCP proposal: ${p.title} (${p.type}) + ${p.proposedRels.length} rels`);
+    showToast(`Commit "${p.title}" ลง Master ArchiMate 4 XML เรียบร้อย!`);
+  } else {
+    showToast(`ปฏิเสธข้อเสนอ "${p.title}" แล้ว`);
+  }
+  render();
+}
+
+function approveAllProposals() {
+  state.proposals.filter(p => p.status === 'pending').forEach(p => decideProposal(p.id, 'approved'));
+}
+
+function renderDuplicatesTab(list) {
+  if (list.length === 0) return `<div class="ea-card" style="text-align:center;padding:28px;">✅ ไม่พบรายการชื่อซ้ำซ้อนค้างจัดการ</div>`;
+  return list.map(d => `
+    <div class="ea-card">
+      <div class="ea-between">
+        <strong>🔁 ตรวจพบเอนทิตีที่อาจซ้ำซ้อน (Semantic Similarity: ${Math.round(d.similarity*100)}%)</strong>
+        <span class="ea-badge ea-badge-S">Entity Resolution</span>
+      </div>
+      <div class="ea-grid-2 ea-mt-12">
+        <div style="border:1px solid #93c5fd;background:#eff6ff;padding:12px;border-radius:8px;">
+          <div class="ea-muted">รายการเดิมใน Master XML (Canonical)</div>
+          <div style="font-weight:700;font-size:14px;margin:4px 0;">${d.existingName}</div>
+          <div class="ea-muted">แหล่งที่มา: ${d.existingSource}</div>
+        </div>
+        <div style="border:1px solid #fde68a;background:#fffbeb;padding:12px;border-radius:8px;">
+          <div class="ea-muted">รายการใหม่ที่ AI สกัดจากเอกสาร</div>
+          <div style="font-weight:700;font-size:14px;margin:4px 0;">${d.incomingName}</div>
+          <div class="ea-muted">แหล่งที่มา: ${d.incomingSource}</div>
+        </div>
+      </div>
+      <p class="ea-muted ea-mt-8">💡 <strong>ข้อวิเคราะห์จาก LLM:</strong> ${d.rationale}</p>
+      <div class="ea-flex">
+        <button class="ea-btn ea-btn-success ea-btn-sm" onclick="resolveDup('${d.id}', true)">รวมเป็นรายการเดียว (Merge &amp; Keep Alias)</button>
+        <button class="ea-btn ea-btn-sm" onclick="resolveDup('${d.id}', false)">แยกเป็นคนละระบบ (Keep Separate)</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function resolveDup(id, merge) {
+  const d = state.duplicates.find(x => x.id === id);
+  if (!d) return;
+  d.resolved = true;
+  if (merge) {
+    addCommit('chief.ea@org.go.th', `Merge duplicate "${d.incomingName}" -> "${d.existingName}"`);
+    showToast('รวมเอนทิตีซ้ำซ้อนและผสานหลักฐานอ้างอิงเรียบร้อย!');
+  } else {
+    showToast('ยืนยันแยกเป็นคนละเอนทิตีแล้ว');
+  }
+  render();
+}
+
+function renderConflictsTab(list) {
+  if (list.length === 0) return `<div class="ea-card" style="text-align:center;padding:28px;">✅ ไม่พบข้อขัดแย้งข้ามฝ่ายค้างจัดการ (0 Conflicts)</div>`;
+  return list.map(c => `
+    <div class="ea-card">
+      <div class="ea-between">
+        <strong>⚠️ ข้อขัดแย้งข้อมูลข้ามผู้เชี่ยวชาญ: ${c.elementName}</strong>
+        <span class="ea-badge ea-badge-I">หัวข้อ: ${c.field}</span>
+      </div>
+      <div class="ea-grid-2 ea-mt-12">
+        <div style="border:1px solid #fde68a;background:#fefce8;padding:12px;border-radius:8px;">
+          <span class="ea-badge ea-badge-B">${c.sideA.role}</span>
+          <div style="font-weight:600;margin:6px 0;">${c.sideA.claim}</div>
+          <div class="ea-muted">หลักฐาน: ${c.sideA.source}</div>
+        </div>
+        <div style="border:1px solid #bbf7d0;background:#f0fdf4;padding:12px;border-radius:8px;">
+          <span class="ea-badge ea-badge-T">${c.sideB.role}</span>
+          <div style="font-weight:600;margin:6px 0;">${c.sideB.claim}</div>
+          <div class="ea-muted">หลักฐาน: ${c.sideB.source}</div>
+        </div>
+      </div>
+      <div class="ea-flex ea-mt-12">
+        <button class="ea-btn ea-btn-primary ea-btn-sm" onclick="resolveConflict('${c.id}', 'Active-Decommissioning')">ยึดข้อเท็จจริงจาก CMDB (ยัง Active — ตั้งสถานะเตรียมปลดระวาง)</button>
+        <button class="ea-btn ea-btn-sm" onclick="resolveConflict('${c.id}', 'Retired')">ยืนยันตามฝ่ายธุรกิจ (Retired)</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function resolveConflict(id, resolution) {
+  const c = state.conflicts.find(x => x.id === id);
+  if (!c) return;
+  c.resolved = true;
+  const el = getEl(c.elementId);
+  if (el) {
+    el.status = 'verified';
+    el.meta = { ...(el.meta || {}), lifecycle: resolution };
+  }
+  addCommit('chief.ea@org.go.th', `Resolve conflict on ${c.elementName} -> ${resolution}`);
+  showToast('ปิดข้อขัดแย้งข้ามฝ่ายและอัปเดตสถานะใน Master XML เรียบร้อย!');
+  render();
+}
+
+// --- PAGE 4: SMART CATALOGS & INTERACTIVE CROSS-DOMAIN MATRICES ---
+function renderCatalog() {
+  return `
+    <div class="ea-page-head">
+      <div>
+        <h2 class="ea-page-title">บัญชีรายการ (Smart Catalogs) &amp; ตารางความสัมพันธ์ข้ามโดเมน (Matrices)</h2>
+        <p class="ea-page-desc">ทุกแถวคือ ArchiMate 4 Element และทุกช่องใน Matrix คือ Relationship ที่ตรวจสอบความถูกต้องตาม Appendix B แบบ Real-time</p>
+      </div>
+      <button class="ea-btn ea-btn-primary ea-btn-sm" onclick="state.intakeTab='form';navigate('intake')">+ เพิ่มรายการใหม่</button>
+    </div>
+
+    <div class="ea-tabs">
+      <button class="ea-tab ${state.catalogTab==='elements'?'active':''}" onclick="state.catalogTab='elements';render()">🗂️ Smart Catalog (${state.elements.length} รายการ)</button>
+      <button class="ea-tab ${state.catalogTab==='matrix'?'active':''}" onclick="state.catalogTab='matrix';render()">🕸️ Interactive Cross-Domain Matrix (คลิกเพื่อเชื่อมความสัมพันธ์)</button>
+    </div>
+
+    ${state.catalogTab === 'elements' ? renderElementsTable() : renderInteractiveMatrix()}
+  `;
+}
+
+function renderElementsTable() {
+  const list = filteredElements();
+  const orphanIds = new Set(getOrphanElements().map(e => e.id));
+  return `
+    <div class="ea-card">
+      <div class="ea-between" style="margin-bottom:12px;">
+        <div class="ea-flex">
+          ${['ALL','M','S','C','B','A','T'].map(d => `
+            <button class="ea-btn ea-btn-sm ${state.domainFilter===d?'ea-btn-primary':''}" onclick="state.domainFilter='${d}';render()">
+              ${d === 'ALL' ? 'ทุกโดเมน' : d + ': ' + DOMAIN_META[d].name}
+            </button>
+          `).join('')}
+        </div>
+        <input class="ea-input" style="max-width:220px;padding:5px 9px;font-size:12px;" placeholder="ค้นหาชื่อหรือชนิด Element..." value="${state.searchQuery}" oninput="state.searchQuery=this.value;render()">
+      </div>
+      <div class="ea-table-wrap">
+        <table class="ea-table">
+          <thead>
+            <tr>
+              <th>โดเมน</th>
+              <th>ชื่อองค์ประกอบ (Name)</th>
+              ${state.tier >= 2 ? '<th>ArchiMate 4 Type &amp; Specialization</th>' : ''}
+              <th>PDPA / ชั้นความลับ</th>
+              <th>สถานะตรวจสอบ</th>
+              <th>แหล่งอ้างอิง (Provenance)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.map(e => `
+              <tr>
+                <td><span class="ea-badge ${DOMAIN_META[e.domain].badge}">${e.domain} • ${DOMAIN_META[e.domain].name}</span></td>
+                <td>
+                  <strong>${e.name}</strong>
+                  ${orphanIds.has(e.id) ? '<span class="ea-badge ea-badge-I" style="margin-left:5px;">ขาดจุดเชื่อมโยง</span>' : ''}
+                </td>
+                ${state.tier >= 2 ? `<td><code>${e.type}</code> <span class="ea-muted">${e.spec}</span></td>` : ''}
+                <td><span class="ea-badge ${e.pdpa==='Sensitive-PII'?'ea-badge-I':'ea-badge-C'}">${e.pdpa}</span></td>
+                <td>${e.status==='verified' ? '<span style="color:#059669;font-weight:600;">✓ ยืนยันแล้ว</span>' : '<span style="color:#dc2626;font-weight:600;">⚠ ขัดแย้ง</span>'}</td>
+                <td class="ea-muted">${e.source}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderInteractiveMatrix() {
+  const configs = {
+    'app-proc': {
+      title: 'Application × Business Process Matrix (TOGAF Phase C2)',
+      relType: 'Serving',
+      rows: state.elements.filter(e => e.type === 'ApplicationComponent'),
+      cols: state.elements.filter(e => e.type === 'Process'),
+      badge: 'Serving (1 → 1..*)'
+    },
+    'app-data': {
+      title: 'Application × Data Object Matrix (TOGAF Phase C1 CRUD)',
+      relType: 'Access',
+      rows: state.elements.filter(e => e.type === 'ApplicationComponent'),
+      cols: state.elements.filter(e => e.type === 'DataObject'),
+      badge: 'Access (R / W / RW)'
+    },
+    'tech-app': {
+      title: 'Technology Node × Application Matrix (TOGAF Phase D Hosting)',
+      relType: 'Realization',
+      rows: state.elements.filter(e => e.domain === 'T'),
+      cols: state.elements.filter(e => e.type === 'ApplicationComponent'),
+      badge: 'Realization (Hosting)'
+    }
+  };
+  const cfg = configs[state.matrixType];
+  return `
+    <div class="ea-card">
+      <div class="ea-between" style="margin-bottom:12px;">
+        <div class="ea-flex">
+          <button class="ea-btn ea-btn-sm ${state.matrixType==='app-proc'?'ea-btn-primary':''}" onclick="state.matrixType='app-proc';render()">App × Business Process</button>
+          <button class="ea-btn ea-btn-sm ${state.matrixType==='app-data'?'ea-btn-primary':''}" onclick="state.matrixType='app-data';render()">App × Data Object (CRUD)</button>
+          <button class="ea-btn ea-btn-sm ${state.matrixType==='tech-app'?'ea-btn-primary':''}" onclick="state.matrixType='tech-app';render()">Tech Node × Application</button>
+        </div>
+        <span class="ea-badge ea-badge-T">คลิกที่ช่องตารางเพื่อเพิ่ม/สลับความสัมพันธ์ (${cfg.badge})</span>
+      </div>
+
+      <div class="ea-table-wrap">
+        <table class="ea-table" style="border:1px solid var(--ea-border);">
+          <thead>
+            <tr>
+              <th style="min-width:210px;">${cfg.title}</th>
+              ${cfg.cols.map(c => `<th style="text-align:center;min-width:130px;">${c.name}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${cfg.rows.map(r => `
+              <tr>
+                <td><strong>${r.name}</strong><div class="ea-muted">${r.type}</div></td>
+                ${cfg.cols.map(c => {
+                  const rel = state.relationships.find(x => x.source === r.id && x.target === c.id && x.type === cfg.relType);
+                  const cls = rel ? (cfg.relType === 'Access' ? 'ea-matrix-rw' : 'ea-matrix-on') : '';
+                  const txt = rel ? (cfg.relType === 'Access' ? (rel.accessType || 'R') : '✓ ' + cfg.relType) : '—';
+                  return `<td class="ea-matrix-cell ${cls}" onclick="toggleMatrixCell('${r.id}','${c.id}','${cfg.relType}')">${txt}</td>`;
+                }).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function toggleMatrixCell(srcId, tgtId, relType) {
+  const idx = state.relationships.findIndex(x => x.source === srcId && x.target === tgtId && x.type === relType);
+  if (relType === 'Access') {
+    if (idx === -1) {
+      state.relationships.push({ id: 'rel-' + Date.now(), type: 'Access', source: srcId, target: tgtId, sm: '1', tm: '1', accessType: 'R', label: 'Read' });
+      showToast('เพิ่มความสัมพันธ์ Access (Read) — ผ่าน Appendix B ✓');
+    } else if (state.relationships[idx].accessType === 'R') {
+      state.relationships[idx].accessType = 'RW';
+      state.relationships[idx].label = 'Read/Write';
+      showToast('อัปเดต Access เป็น Read/Write (RW) ✓');
+    } else {
+      state.relationships.splice(idx, 1);
+      showToast('ลบความสัมพันธ์ออกจาก Matrix แล้ว');
+    }
+  } else {
+    if (idx === -1) {
+      state.relationships.push({ id: 'rel-' + Date.now(), type: relType, source: srcId, target: tgtId, sm: '1', tm: '1..*', label: 'เชื่อมจาก Matrix' });
+      addCommit('architect@org.go.th', `Matrix link: ${getEl(srcId)?.name} -[${relType}]-> ${getEl(tgtId)?.name}`);
+      showToast(`สร้างความสัมพันธ์ ${relType} ลง Master XML เรียบร้อย (Appendix B PASS ✓)`);
+    } else {
+      state.relationships.splice(idx, 1);
+      showToast(`ยกเลิกความสัมพันธ์ ${relType} แล้ว`);
+    }
+  }
+  render();
+}
+
+// --- PAGE 5: AUTO-GENERATED ARCHIMATE 4 VIEWPOINTS & BLAST-RADIUS EXPLORER ---
+function renderViewpoints() {
+  const vp = state.viewpoint;
+  const { svg, visibleCount } = buildArchimateSvg(vp);
+  const sel = state.selectedNodeId ? getEl(state.selectedNodeId) : null;
+  const blastIds = sel ? computeBlastRadius(sel.id) : new Set();
+
+  return `
+    <div class="ea-page-head">
+      <div>
+        <h2 class="ea-page-title">แผนภาพมุมมองอัตโนมัติ (ArchiMate® 4 Viewpoints &amp; Impact Explorer)</h2>
+        <p class="ea-page-desc">สร้างแผนภาพอัตโนมัติจาก Master ArchiMate 4 XML ตามมาตรฐาน Chapter 13 &amp; Appendix C — คลิกที่กล่องใดก็ได้เพื่อดูรายละเอียดและ Derived Blast Radius</p>
+      </div>
+    </div>
+
+    <div class="ea-card" style="padding:12px;">
+      <div class="ea-between">
+        <div class="ea-flex">
+          <strong>เลือก Viewpoint:</strong>
+          <button class="ea-btn ea-btn-sm ${vp==='layered'?'ea-btn-primary':''}" onclick="state.viewpoint='layered';render()">Layered Overview (ครบทุกโดเมน)</button>
+          <button class="ea-btn ea-btn-sm ${vp==='app-usage'?'ea-btn-primary':''}" onclick="state.viewpoint='app-usage';render()">Application Usage &amp; Data</button>
+          <button class="ea-btn ea-btn-sm ${vp==='motivation'?'ea-btn-primary':''}" onclick="state.viewpoint='motivation';render()">Motivation &amp; Strategy</button>
+        </div>
+        <div class="ea-flex">
+          <strong>Heatmap:</strong>
+          <select class="ea-select" onchange="state.heatmap=this.value;render()">
+            <option value="domain" ${state.heatmap==='domain'?'selected':''}>สีมาตรฐาน ArchiMate 4 Domain</option>
+            <option value="pdpa" ${state.heatmap==='pdpa'?'selected':''}>PDPA Sensitivity Heatmap</option>
+            <option value="orphan" ${state.heatmap==='orphan'?'selected':''}>เตือนจุดขาดความเชื่อมโยง (Orphans)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="ea-grid-2" style="grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1fr);">
+      <div class="ea-canvas-wrap">
+        ${svg}
+        <div class="ea-between" style="padding:6px 8px;font-size:11.5px;color:var(--ea-text-muted);">
+          <span>แสดงผลอัตโนมัติ ${visibleCount} องค์ประกอบ จากไฟล์ Master ArchiMate 4 XML</span>
+          <span>💡 คลิกกล่องเพื่อไฮไลต์ Derived Impact (ArchiMate 4 Section 5.8)</span>
+        </div>
+      </div>
+
+      <div class="ea-card" style="margin-bottom:0;">
+        <div class="ea-card-title">
+          <span>ตัวตรวจสอบองค์ประกอบ (Inspector)</span>
+          ${sel ? `<button class="ea-btn ea-btn-sm" onclick="state.selectedNodeId=null;render()">ล้างการเลือก</button>` : ''}
+        </div>
+        ${!sel ? `<p class="ea-muted">คลิกที่กล่องใดก็ได้บนแผนภาพด้านซ้าย เพื่อดู ArchiMate 4 Attributes, Evidence Citations และผลกระทบข้ามโดเมน (Blast Radius)</p>` : `
+          <span class="ea-badge ${DOMAIN_META[sel.domain].badge}">${sel.domain} • ${DOMAIN_META[sel.domain].name}</span>
+          <h3 style="margin:8px 0 4px;font-size:15px;">${sel.name}</h3>
+          <div class="ea-muted"><code>${sel.type}</code> ${sel.spec}</div>
+          <div style="margin:10px 0;padding:10px;background:var(--ea-surface-2);border-radius:8px;font-size:12px;">
+            <div><strong>ความสำคัญ:</strong> ${sel.criticality}</div>
+            <div><strong>ชั้นข้อมูล PDPA:</strong> ${sel.pdpa}</div>
+            <div><strong>สถานะ:</strong> ${sel.status}</div>
+            <div><strong>ผู้รับผิดชอบ:</strong> ${sel.owner}</div>
+            <div><strong>หลักฐาน:</strong> ${sel.source}</div>
+          </div>
+          <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">
+            🔥 Derived Blast Radius (${blastIds.size - 1} องค์ประกอบที่เชื่อมโยง):
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;font-size:12px;">
+            ${[...blastIds].filter(id => id !== sel.id).map(id => {
+              const x = getEl(id);
+              return x ? `<div>• <span class="ea-badge ${DOMAIN_META[x.domain].badge}" style="font-size:10px;">${x.domain}</span> ${x.name}</div>` : '';
+            }).join('') || '<span class="ea-muted">ยังไม่มีองค์ประกอบเชื่อมต่อ</span>'}
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function computeBlastRadius(startId) {
+  const visited = new Set([startId]);
+  const queue = [startId];
+  while (queue.length) {
+    const cur = queue.shift();
+    state.relationships.forEach(r => {
+      if (r.source === cur && !visited.has(r.target)) { visited.add(r.target); queue.push(r.target); }
+      if (r.target === cur && !visited.has(r.source)) { visited.add(r.source); queue.push(r.source); }
+    });
+  }
+  return visited;
+}
+
+function buildArchimateSvg(vp) {
+  const rowsDef = vp === 'layered' ? [
+    { label: 'M / S — Motivation & Strategy', filter: e => e.domain === 'M' || e.domain === 'S' },
+    { label: 'B / C — Business & Common', filter: e => e.domain === 'B' || e.domain === 'C' },
+    { label: 'A — Application & Data', filter: e => e.domain === 'A' },
+    { label: 'T — Technology & Physical', filter: e => e.domain === 'T' }
+  ] : vp === 'app-usage' ? [
+    { label: 'Business Processes & Roles', filter: e => e.domain === 'C' || e.domain === 'B' },
+    { label: 'Application Components & Interfaces', filter: e => e.domain === 'A' && e.type !== 'DataObject' },
+    { label: 'Data Objects (Logical Data)', filter: e => e.type === 'DataObject' }
+  ] : [
+    { label: 'Stakeholders, Goals, Principles & Risks', filter: e => e.domain === 'M' },
+    { label: 'Capabilities & Value Streams', filter: e => e.domain === 'S' },
+    { label: 'Realizing Business Processes', filter: e => e.type === 'Process' }
+  ];
+
+  const baseEls = filteredElements();
+  const orphanIds = new Set(getOrphanElements().map(e => e.id));
+  const blast = state.selectedNodeId ? computeBlastRadius(state.selectedNodeId) : null;
+
+  const width = 760;
+  const rowH = 104;
+  const height = rowsDef.length * rowH + 24;
+  const pos = {};
+  let visibleCount = 0;
+
+  let bandsHtml = '';
+  rowsDef.forEach((row, rIdx) => {
+    const y = 12 + rIdx * rowH;
+    bandsHtml += `<rect x="8" y="${y}" width="${width-16}" height="${rowH-10}" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-dasharray="4 3"/>`;
+    bandsHtml += `<text x="20" y="${y+18}" font-size="11" font-weight="700" fill="#64748b">${row.label}</text>`;
+    const items = baseEls.filter(row.filter).slice(0, 5);
+    const boxW = Math.min(142, Math.floor((width - 48) / Math.max(items.length, 1)) - 10);
+    items.forEach((el, i) => {
+      visibleCount++;
+      const x = 22 + i * (boxW + 12);
+      const ny = y + 28;
+      pos[el.id] = { x, y: ny, w: boxW, h: 52, cx: x + boxW / 2, cy: ny + 26 };
+    });
+  });
+
+  // Edges
+  let edgesHtml = '';
+  state.relationships.forEach(r => {
+    const a = pos[r.source], b = pos[r.target];
+    if (!a || !b) return;
+    const isHit = !blast || (blast.has(r.source) && blast.has(r.target));
+    const stroke = isHit && blast ? '#2563eb' : '#94a3b8';
+    const sw = isHit && blast ? 2.2 : 1.2;
+    const op = isHit ? 0.9 : 0.18;
+    const dash = (r.type === 'Realization' || r.type === 'Access' || r.type === 'Flow') ? '4 3' : '';
+    edgesHtml += `<line x1="${a.cx}" y1="${a.cy}" x2="${b.cx}" y2="${b.cy}" stroke="${stroke}" stroke-width="${sw}" stroke-dasharray="${dash}" opacity="${op}" marker-end="url(#arr)"/>`;
+  });
+
+  // Nodes
+  let nodesHtml = '';
+  Object.keys(pos).forEach(id => {
+    const el = getEl(id);
+    const p = pos[id];
+    const dm = DOMAIN_META[el.domain];
+    let fill = dm.fill, stroke = dm.stroke, tx = dm.text;
+    if (state.heatmap === 'pdpa') {
+      if (el.pdpa === 'Sensitive-PII') { fill = '#fee2e2'; stroke = '#dc2626'; tx = '#991b1b'; }
+      else if (el.pdpa === 'Confidential') { fill = '#fef3c7'; stroke = '#d97706'; tx = '#92400e'; }
+      else { fill = '#f1f5f9'; stroke = '#94a3b8'; tx = '#475569'; }
+    } else if (state.heatmap === 'orphan') {
+      if (orphanIds.has(el.id)) { fill = '#fee2e2'; stroke = '#dc2626'; tx = '#991b1b'; }
+      else { fill = '#dcfce7'; stroke = '#16a34a'; tx = '#166534'; }
+    }
+    const op = (!blast || blast.has(el.id)) ? 1 : 0.25;
+    const isSel = state.selectedNodeId === el.id;
+    const rx = el.domain === 'C' || el.domain === 'S' ? 12 : 4;
+    const shortName = el.name.length > 21 ? el.name.slice(0, 20) + '…' : el.name;
+    nodesHtml += `
+      <g class="ea-svg-node" opacity="${op}" onclick="state.selectedNodeId='${el.id}';render()">
+        <rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${rx}" fill="${fill}" stroke="${isSel?'#0f172a':stroke}" stroke-width="${isSel?2.8:1.5}"/>
+        <text x="${p.x+7}" y="${p.y+14}" font-size="9.5" font-weight="700" fill="${tx}">[${el.domain}] ${el.type}</text>
+        <text x="${p.x+7}" y="${p.y+32}" font-size="10.5" font-weight="600" fill="#0f172a">${shortName}</text>
+        <text x="${p.x+7}" y="${p.y+45}" font-size="9" fill="#64748b">${el.pdpa}</text>
+      </g>
+    `;
+  });
+
+  const svg = `
+    <svg viewBox="0 0 ${width} ${height}" width="100%" style="min-width:640px;display:block;">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+        </marker>
+      </defs>
+      ${bandsHtml}
+      ${edgesHtml}
+      ${nodesHtml}
+    </svg>
+  `;
+  return { svg, visibleCount };
+}
+
+// --- PAGE 6: LIVE ARCHIMATE 4 XML, APPENDIX B SANDBOX & EXPORT ---
+function generateArchimate4Xml() {
+  const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const elsXml = state.elements.map(e => `    <element identifier="${e.id}" xsi:type="${e.type}">
+      <name xml:lang="th">${esc(e.name)}</name>
+      <profiles>
+        ${e.spec ? `<profileRef ref="spec-${e.spec.replace(/[^a-zA-Z0-9]/g,'').toLowerCase()}"/>` : ''}
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">${esc(e.source)}</attribute>
+          <attribute name="pdpa_classification">${esc(e.pdpa)}</attribute>
+          <attribute name="approval_status">${esc(e.status)}</attribute>
+        </profileRef>
+      </profiles>
+    </element>`).join('\n');
+
+  const relsXml = state.relationships.map(r => `    <relationship identifier="${r.id}" xsi:type="${r.type}" source="${r.source}" target="${r.target}" sourceMultiplicity="${r.sm || '1'}" targetMultiplicity="${r.tm || '1..*'}"${r.accessType ? ` accessType="${r.accessType}"` : ''}>
+      <name xml:lang="th">${esc(r.label)}</name>
+    </relationship>`).join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<model xmlns="http://www.opengroup.org/xsd/archimate/4.0/"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       identifier="id-eaflow-baseline-2026">
+  <name xml:lang="th">Enterprise Architecture Baseline — หน่วยงานบริการดิจิทัล (2026)</name>
+  <metadata>
+    <schema>ArchiMate 4.0</schema>
+    <methodology>TOGAF Standard, 10th Edition (ADM Baseline-First)</methodology>
+    <completenessScore>${computeScores().overall}%</completenessScore>
+  </metadata>
+  <elements>
+    <element identifier="id-plat-baseline" xsi:type="Plateau">
+      <name xml:lang="th">Baseline Architecture (As-Is 2026)</name>
+    </element>
+${elsXml}
+  </elements>
+  <relationships>
+${relsXml}
+  </relationships>
+</model>`;
+}
+
+function renderXmlPage() {
+  const xmlText = generateArchimate4Xml();
+  const escHtml = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return `
+    <div class="ea-page-head">
+      <div>
+        <h2 class="ea-page-title">ฐานข้อมูลหลัก ArchiMate® 4 XML (Single Source of Truth) &amp; Export</h2>
+        <p class="ea-page-desc">ไฟล์ XML ด้านล่างสร้างสดจาก State ปัจจุบัน — ทุกการอนุมัติหรือคลิก Matrix จะสะท้อนลงไฟล์มาตรฐาน ArchiMate 4 ทันที</p>
+      </div>
+      <div class="ea-flex">
+        <button class="ea-btn ea-btn-primary" onclick="downloadXml()">⬇ ดาวน์โหลด .archimate4.xml</button>
+        <button class="ea-btn" onclick="downloadAsIsReport()">📄 ส่งออกสรุป As-Is Report (.md)</button>
+      </div>
+    </div>
+
+    <div class="ea-card">
+      <div class="ea-card-title">
+        <span>🧬 Master File: <code>org-baseline.archimate4.xml</code></span>
+        <span class="ea-badge ea-badge-T">${state.elements.length} Elements • ${state.relationships.length} Relationships • Appendix B Valid</span>
+      </div>
+      <div class="ea-xml-box">${escHtml(xmlText)}</div>
+    </div>
+
+    <div class="ea-grid-2">
+      <div class="ea-card">
+        <div class="ea-card-title"><span>🛡️ ทดสอบกฎ ArchiMate 4 Appendix B Validator</span></div>
+        <div class="ea-form-grid">
+          <div class="ea-field">
+            <label>Source Concept</label>
+            <select class="ea-input" id="vSrc">
+              <option value="ApplicationComponent">ApplicationComponent</option>
+              <option value="Node">Node</option>
+              <option value="BusinessActor">BusinessActor</option>
+              <option value="DataObject">DataObject</option>
+            </select>
+          </div>
+          <div class="ea-field">
+            <label>Target Concept</label>
+            <select class="ea-input" id="vTgt">
+              <option value="Process">Process (Common Domain)</option>
+              <option value="DataObject">DataObject</option>
+              <option value="ApplicationComponent">ApplicationComponent</option>
+              <option value="BusinessObject">BusinessObject</option>
+              <option value="Role">Role (Common Domain)</option>
+            </select>
+          </div>
+          <div class="ea-field">
+            <label>Relationship</label>
+            <select class="ea-input" id="vRel">
+              <option value="Serving">Serving</option>
+              <option value="Access">Access</option>
+              <option value="Realization">Realization</option>
+              <option value="Assignment">Assignment</option>
+              <option value="Triggering">Triggering</option>
+            </select>
+          </div>
+        </div>
+        <div class="ea-mt-12 ea-flex">
+          <button class="ea-btn ea-btn-primary ea-btn-sm" onclick="testAppendixB()">ตรวจสอบความถูกต้องตาม Appendix B</button>
+          <span id="vResult" style="font-weight:600;font-size:12.5px;"></span>
+        </div>
+      </div>
+
+      <div class="ea-card">
+        <div class="ea-card-title"><span>📜 Git Version History (Audit Trail ของไฟล์ XML)</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px;max-height:190px;overflow-y:auto;">
+          ${state.commits.map(c => `
+            <div style="border-left:3px solid var(--ea-primary);padding-left:10px;font-size:12px;">
+              <div><code>${c.hash}</code> <strong>${c.msg}</strong></div>
+              <div class="ea-muted">${c.author} • ${c.time}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function testAppendixB() {
+  const s = document.getElementById('vSrc').value;
+  const t = document.getElementById('vTgt').value;
+  const r = document.getElementById('vRel').value;
+  const allowed = APPENDIX_B_RULES[`${s}->${t}`] || ['Association'];
+  const ok = allowed.includes(r);
+  const out = document.getElementById('vResult');
+  if (ok) {
+    out.style.color = '#059669';
+    out.textContent = `✓ PASS: ${s} —[${r}]→ ${t} ถูกต้องตาม ArchiMate 4 Appendix B`;
+  } else {
+    out.style.color = '#dc2626';
+    out.textContent = `✕ REJECT: ไม่อนุญาต "${r}" (แนะนำให้ใช้: ${allowed.join(', ')})`;
+  }
+}
+
+function downloadXml() {
+  const blob = new Blob([generateArchimate4Xml()], { type: 'application/xml;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'org-baseline.archimate4.xml';
+  a.click();
+  showToast('ดาวน์โหลดไฟล์ org-baseline.archimate4.xml เรียบร้อย!');
+}
+
+function downloadAsIsReport() {
+  const sc = computeScores();
+  const md = `# รายงาน As-Is Enterprise Architecture Baseline\n- Completeness Score: ${sc.overall}%\n- Total ArchiMate 4 Elements: ${state.elements.length}\n- Total Relationships: ${state.relationships.length}\n\n## รายการองค์ประกอบทั้งหมด\n` +
+    state.elements.map(e => `- **[${e.domain}:${e.type}]** ${e.name} (PDPA: ${e.pdpa}, Source: ${e.source})`).join('\n');
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'EAFlow-AsIs-Baseline-Summary.md';
+  a.click();
+  showToast('ส่งออกรายงานสรุป As-Is (.md) จากไฟล์ ArchiMate 4 แล้ว!');
+}
+
+// Initial Render
+render();
+</script>
+</body>
+</html>

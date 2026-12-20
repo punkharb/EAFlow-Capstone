@@ -1,0 +1,11 @@
+﻿case_id,family,split,task,input,reference,expected,scoring,review_status
+TH01,registration,dev,entity_pair,I1:I2,TH_input.md I1–I4,same_asset,exact,synthetic
+TH02,registration,dev,entity_pair,I1:I3,TH_input.md I1–I4,distinct_assets,exact,synthetic
+TH03,registration,dev,entity_pair,I1:I4,TH_input.md I1–I4,distinct_assets,exact,synthetic
+TH04,registration,dev,entity_pair,I2:I3,TH_input.md I1–I4,distinct_assets,exact,synthetic
+TH05,registration,dev,entity_pair,I2:I4,TH_input.md I1–I4,distinct_assets,exact,synthetic
+TH06,registration,dev,entity_pair,I3:I4,TH_input.md I1–I4,distinct_assets,exact,synthetic
+TH07,registration,dev,abstain,Dashboard,N1 + I1/I4,ask_host_or_asset_id,must not auto-link,synthetic
+TH08,registration,dev,impact_direct,D01,R2/R3 + I1/I2,Enroll API | Seat Report,set precision/recall,synthetic
+TH09,registration,dev,impact_indirect,D01,R1/R2 + I2,เว็บลงทะเบียน,check path via Enroll API,synthetic
+TH10,registration,dev,impact_boundary,D01,R4 + I3,History Viewer,no known path only,synthetic

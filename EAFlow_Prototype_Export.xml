@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<model xmlns="http://www.opengroup.org/xsd/archimate/4.0/"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       identifier="id-eaflow-baseline-2026">
+  <name xml:lang="th">Enterprise Architecture Baseline — หน่วยงานบริการดิจิทัล (2026)</name>
+  <metadata>
+    <schema>ArchiMate 4.0</schema>
+    <methodology>TOGAF Standard, 10th Edition (ADM Baseline-First)</methodology>
+    <completenessScore>86%</completenessScore>
+  </metadata>
+  <elements>
+    <element identifier="id-plat-baseline" xsi:type="Plateau">
+      <name xml:lang="th">Baseline Architecture (As-Is 2026)</name>
+    </element>
+    <element identifier="el-m1" xsi:type="Stakeholder">
+      <name xml:lang="th">ผู้บริหารระดับสูง / อธิบดี</name>
+      <profiles>
+        
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">Request for Architecture Work.docx#p3</attribute>
+          <attribute name="pdpa_classification">Public</attribute>
+          <attribute name="approval_status">verified</attribute>
+        </profileRef>
+      </profiles>
+    </element>
+    <element identifier="el-m2" xsi:type="Goal">
+      <name xml:lang="th">ยกระดับบริการดิจิทัล 100% ภายใน 3 ปี</name>
+      <profiles>
+        <profileRef ref="spec-businessobjective"/>
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">แผนยุทธศาสตร์ 2569-2571.pdf#p8</attribute>
+          <attribute name="pdpa_classification">Public</attribute>
+          <attribute name="approval_status">verified</attribute>
+        </profileRef>
+      </profiles>
+    </element>
+    <element identifier="el-m3" xsi:type="Principle">
+      <name xml:lang="th">Data is a Shared Enterprise Asset</name>
+      <profiles>
+        <profileRef ref="spec-architectureprinciple"/>
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">Architecture Principles.docx#Data-01</attribute>
+          <attribute name="pdpa_classification">Internal</attribute>
+          <attribute name="approval_status">verified</attribute>
+        </profileRef>
+      </profiles>
+    </element>
+    <element identifier="el-m4" xsi:type="Assessment">
+      <name xml:lang="th">ความเสี่ยงข้อมูลส่วนบุคคลรั่วไหลจากระบบเก่า</name>
+      <profiles>
+        <profileRef ref="spec-risk"/>
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">Security-Risk-Register.xlsx#R04</attribute>
+          <attribute name="pdpa_classification">Sensitive-PII</attribute>
+          <attribute name="approval_status">verified</attribute>
+        </profileRef>
+      </profiles>
+    </element>
+    <element identifier="el-s1" xsi:type="Capability">
+      <name xml:lang="th">การรับคำร้องและอนุมัติบริการออนไลน์</name>
+      <profiles>
+        
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">Capability Assessment.docx#CAP-01</attribute>
+          <attribute name="pdpa_classification">Internal</attribute>
+          <attribute name="approval_status">verified</attribute>
+        </profileRef>
+      </profiles>
+    </element>
+    <element identifier="el-s2" xsi:type="Capability">
+      <name xml:lang="th">การบริหารงบประมาณและจัดซื้อจัดจ้าง</name>
+      <profiles>
+        
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">Capability Assessment.docx#CAP-02</attribute>
+          <attribute name="pdpa_classification">Internal</attribute>
+          <attribute name="approval_status">verified</attribute>
+        </profileRef>
+      </profiles>
+    </element>
+    <element identifier="el-b1" xsi:type="BusinessActor">
+      <name xml:lang="th">กองบริการประชาชนดิจิทัล</name>
+      <profiles>
+        <profileRef ref="spec-organizationalunit"/>
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">Org-Chart-2026.pdf#p2</attribute>
+          <attribute name="pdpa_classification">Internal</attribute>
+          <attribute name="approval_status">verified</attribute>
+        </profileRef>
+      </profiles>
+    </element>
+    <element identifier="el-c1" xsi:type="Role">
+      <name xml:lang="th">เจ้าหน้าที่ตรวจสอบคำร้อง</name>
+      <profiles>
+        <profileRef ref="spec-businessrole"/>
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">SOP-Service-2026.pdf#p4</attribute>
+          <attribute name="pdpa_classification">Internal</attribute>
+          <attribute name="approval_status">verified</attribute>
+        </profileRef>
+      </profiles>
+    </element>
+    <element identifier="el-c2" xsi:type="Process">
+      <name xml:lang="th">กระบวนการรับคำร้องและยืนยันตัวตน (e-KYC)</name>
+      <profiles>
+        <profileRef ref="spec-businessprocess"/>
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">SOP-Service-2026.pdf#p6</attribute>
+          <attribute name="pdpa_classification">Sensitive-PII</attribute>
+          <attribute name="approval_status">verified</attribute>
+        </profileRef>
+      </profiles>
+    </element>
+    <element identifier="el-c3" xsi:type="Process">
+      <name xml:lang="th">กระบวนการจัดซื้อจัดจ้างและเบิกจ่าย</name>
+      <profiles>
+        <profileRef ref="spec-businessprocess"/>
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">SOP-Finance-2026.pdf#p11</attribute>
+          <attribute name="pdpa_classification">Confidential</attribute>
+          <attribute name="approval_status">verified</attribute>
+        </profileRef>
+      </profiles>
+    </element>
+    <element identifier="el-b2" xsi:type="BusinessObject">
+      <name xml:lang="th">คำร้องขอรับบริการและเอกสารยืนยันตัวตน</name>
+      <profiles>
+        
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">Phase B - Catalog</attribute>
+          <attribute name="pdpa_classification">Sensitive-PII</attribute>
+          <attribute name="approval_status">verified</attribute>
+        </profileRef>
+      </profiles>
+    </element>
+    <element identifier="el-a1" xsi:type="ApplicationComponent">
+      <name xml:lang="th">ระบบบริการประชาชน (e-Service Portal)</name>
+      <profiles>
+        <profileRef ref="spec-physicalapplicationcomponent"/>
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">App-Portfolio-2026.xlsx#row4</attribute>
+          <attribute name="pdpa_classification">Sensitive-PII</attribute>
+          <attribute name="approval_status">verified</attribute>
+        </profileRef>
+      </profiles>
+    </element>
+    <element identifier="el-a2" xsi:type="ApplicationComponent">
+      <name xml:lang="th">ระบบบัญชีและการเงิน (SAP S/4HANA)</name>
+      <profiles>
+        <profileRef ref="spec-physicalapplicationcomponent"/>
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">App-Portfolio-2026.xlsx#row9</attribute>
+          <attribute name="pdpa_classification">Confidential</attribute>
+          <attribute name="approval_status">verified</attribute>
+        </profileRef>
+      </profiles>
+    </element>
+    <element identifier="el-a3" xsi:type="ApplicationComponent">
+      <name xml:lang="th">ระบบยื่นคำร้องเดิม (Legacy Portal)</name>
+      <profiles>
+        <profileRef ref="spec-physicalapplicationcomponent"/>
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">CMDB-Export.csv#row21</attribute>
+          <attribute name="pdpa_classification">Sensitive-PII</attribute>
+          <attribute name="approval_status">disputed</attribute>
+        </profileRef>
+      </profiles>
+    </element>
+    <element identifier="el-a4" xsi:type="DataObject">
+      <name xml:lang="th">ฐานข้อมูลทะเบียนผู้รับบริการ (Citizen PII DB)</name>
+      <profiles>
+        
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">Data-Catalog-2026.xlsx#D01</attribute>
+          <attribute name="pdpa_classification">Sensitive-PII</attribute>
+          <attribute name="approval_status">verified</attribute>
+        </profileRef>
+      </profiles>
+    </element>
+    <element identifier="el-a5" xsi:type="DataObject">
+      <name xml:lang="th">ข้อมูลใบสั่งซื้อและบัญชีแยกประเภท (GL/PO)</name>
+      <profiles>
+        
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">Data-Catalog-2026.xlsx#D04</attribute>
+          <attribute name="pdpa_classification">Confidential</attribute>
+          <attribute name="approval_status">verified</attribute>
+        </profileRef>
+      </profiles>
+    </element>
+    <element identifier="el-t1" xsi:type="Node">
+      <name xml:lang="th">Government Cloud Cluster (GDCC-Prod)</name>
+      <profiles>
+        <profileRef ref="spec-physicaltechnologycomponent"/>
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">CMDB-Export.csv#row2</attribute>
+          <attribute name="pdpa_classification">Confidential</attribute>
+          <attribute name="approval_status">verified</attribute>
+        </profileRef>
+      </profiles>
+    </element>
+    <element identifier="el-t2" xsi:type="Node">
+      <name xml:lang="th">On-Premise Finance Server (VM-ERP-01)</name>
+      <profiles>
+        <profileRef ref="spec-physicaltechnologycomponent"/>
+        <profileRef ref="prof-provenance">
+          <attribute name="source_doc">CMDB-Export.csv#row14</attribute>
+          <attribute name="pdpa_classification">Confidential</attribute>
+          <attribute name="approval_status">verified</attribute>
+        </profileRef>
+      </profiles>
+    </element>
+  </elements>
+  <relationships>
+    <relationship identifier="rel-1" xsi:type="Realization" source="el-s1" target="el-m2" sourceMultiplicity="1..*" targetMultiplicity="1">
+      <name xml:lang="th">ขับเคลื่อนเป้าหมาย</name>
+    </relationship>
+    <relationship identifier="rel-2" xsi:type="Assignment" source="el-b1" target="el-c1" sourceMultiplicity="1" targetMultiplicity="1..*">
+      <name xml:lang="th">มอบหมายบทบาท</name>
+    </relationship>
+    <relationship identifier="rel-3" xsi:type="Assignment" source="el-c1" target="el-c2" sourceMultiplicity="1..*" targetMultiplicity="1..*">
+      <name xml:lang="th">ปฏิบัติงาน</name>
+    </relationship>
+    <relationship identifier="rel-4" xsi:type="Realization" source="el-c2" target="el-s1" sourceMultiplicity="1..*" targetMultiplicity="1">
+      <name xml:lang="th">รองรับ Capability</name>
+    </relationship>
+    <relationship identifier="rel-5" xsi:type="Realization" source="el-c3" target="el-s2" sourceMultiplicity="1..*" targetMultiplicity="1">
+      <name xml:lang="th">รองรับ Capability</name>
+    </relationship>
+    <relationship identifier="rel-6" xsi:type="Serving" source="el-a1" target="el-c2" sourceMultiplicity="1" targetMultiplicity="1..*">
+      <name xml:lang="th">ให้บริการ e-KYC/คำร้อง</name>
+    </relationship>
+    <relationship identifier="rel-7" xsi:type="Serving" source="el-a2" target="el-c3" sourceMultiplicity="1" targetMultiplicity="1..*">
+      <name xml:lang="th">รองรับบัญชี/จัดซื้อ</name>
+    </relationship>
+    <relationship identifier="rel-8" xsi:type="Access" source="el-a1" target="el-a4" sourceMultiplicity="1" targetMultiplicity="1" accessType="RW">
+      <name xml:lang="th">Read/Write</name>
+    </relationship>
+    <relationship identifier="rel-9" xsi:type="Access" source="el-a2" target="el-a5" sourceMultiplicity="1" targetMultiplicity="1" accessType="RW">
+      <name xml:lang="th">Read/Write</name>
+    </relationship>
+    <relationship identifier="rel-10" xsi:type="Realization" source="el-a4" target="el-b2" sourceMultiplicity="1" targetMultiplicity="1">
+      <name xml:lang="th">จัดเก็บข้อมูลตรรกะ</name>
+    </relationship>
+    <relationship identifier="rel-11" xsi:type="Realization" source="el-t1" target="el-a1" sourceMultiplicity="1" targetMultiplicity="1..*">
+      <name xml:lang="th">โฮสต์บน Cloud</name>
+    </relationship>
+    <relationship identifier="rel-12" xsi:type="Realization" source="el-t2" target="el-a2" sourceMultiplicity="1" targetMultiplicity="1">
+      <name xml:lang="th">โฮสต์บน On-Prem</name>
+    </relationship>
+    <relationship identifier="rel-13" xsi:type="Association" source="el-m4" target="el-a3" sourceMultiplicity="1..*" targetMultiplicity="1">
+      <name xml:lang="th">ความเสี่ยงระบบเก่า</name>
+    </relationship>
+  </relationships>
+</model>
