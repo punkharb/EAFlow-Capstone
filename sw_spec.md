@@ -1,4 +1,6 @@
-# Software Design Specification: Enterprise Architecture Platform (EAFlow)
+# Software Design Specification: Enterprise Architecture Platform (MyEA)
+> ชื่อโครงงานปัจจุบัน MyEA (เดิม EAFlow) — เปลี่ยนชื่อเพื่อการสื่อสารโดยคงข้อกำหนด v2.1 เดิม ดู [บันทึกเพิ่มเติม](MyEA_Advisor_Reference_Update_G13.md) สำหรับสถานะเอกสาร สิทธิ์ และการทดสอบ Exchange.
+
 **ArchiMate® 4 File-First + TOGAF® 10 ADM & Templates + LLM MCP Synthesis Platform**
 
 > **เวอร์ชันเอกสาร:** 2.1 (Phase 1 Focus: TOGAF 10 ADM-Driven Data Collection, Analysis & Complete ArchiMate 4 Synthesis)  
@@ -29,7 +31,7 @@
 3. **ออกแบบการใช้งานให้เข้าใจง่าย (Intuitive, No-Jargon UX):**
    - ยึดหลัก **ArchiMate 4 Principle 4 (*People over Tools*)** และ **Principle 5 (*Communicating Architecture*)** โดยซ่อนความซับซ้อนของ ArchiMate Notation ไว้เบื้องหลัง ให้ผู้เชี่ยวชาญแต่ละด้านใช้งานผ่าน Smart Forms, Catalogs/Matrices แบบตารางที่คุ้นเคย หรือการสนทนาเชิงโต้ตอบ แล้วให้ระบบแปลงเป็น ArchiMate 4 Concepts และสร้าง Viewpoint Diagrams ให้อัตโนมัติ
 4. **ทำงานร่วมกับ LLM ผ่าน MCP อย่างมีกรอบควบคุม (Guardrailed LLM + MCP Synthesis):**
-   - ออกแบบ **EAFlow MCP Server** เชื่อมต่อระหว่าง LLM กับ ArchiMate 4 Core Engine เพื่อช่วยสกัดข้อมูลจากเอกสารจำนวนมาก, จับคู่เอนทิตีซ้ำ, ตรวจหาจุดขัดแย้งข้ามฝ่าย, สร้างคำถามเจาะจงเพื่อไปสัมภาษณ์เก็บข้อมูลส่วนที่ขาด และเสนอโครงสร้างลงพื้นที่พักข้อมูล (**Staging-First + Human-in-the-Loop**) โดย **ห้าม LLM เขียนทับไฟล์ ArchiMate หลักโดยตรงหากไม่ผ่านการตรวจสอบกฎ Metamodel และการอนุมัติจากผู้เชี่ยวชาญ**
+   - ออกแบบ **MyEA MCP Server** เชื่อมต่อระหว่าง LLM กับ ArchiMate 4 Core Engine เพื่อช่วยสกัดข้อมูลจากเอกสารจำนวนมาก, จับคู่เอนทิตีซ้ำ, ตรวจหาจุดขัดแย้งข้ามฝ่าย, สร้างคำถามเจาะจงเพื่อไปสัมภาษณ์เก็บข้อมูลส่วนที่ขาด และเสนอโครงสร้างลงพื้นที่พักข้อมูล (**Staging-First + Human-in-the-Loop**) โดย **ห้าม LLM เขียนทับไฟล์ ArchiMate หลักโดยตรงหากไม่ผ่านการตรวจสอบกฎ Metamodel และการอนุมัติจากผู้เชี่ยวชาญ**
 
 ### 1.3 ขอบเขตการทำงานรายระยะ (Phased Scope Overview)
 
@@ -215,7 +217,7 @@ flowchart TB
         C3["Smart Questionnaire &\nSME Assignment Tracker"]
     end
 
-    subgraph MCP["3. EAFlow MCP Server & LLM Synthesis Layer"]
+    subgraph MCP["3. MyEA MCP Server & LLM Synthesis Layer"]
         M1["MCP Resources\n(Scoped Subgraphs & Schema)"]
         M2["MCP Tools\n(Extract, Validate, Resolve, Audit)"]
         M3["MCP Prompts\n(6 Domain Expert Personas)"]
@@ -253,9 +255,9 @@ flowchart TB
 
 ## ส่วนที่ 5: การออกแบบระบบทำงานร่วมกับ LLM ผ่าน MCP (LLM + MCP Synthesis Architecture)
 
-เนื่องจากข้อมูล EA ขององค์กรมีปริมาณมาก ซับซ้อน และกระจายอยู่ในมือผู้เชี่ยวชาญหลายสาย การใช้ LLM ทั่วไปแบบอัปโหลดไฟล์ตรงๆ มักเจอปัญหา Context Window เต็ม, Hallucination สร้างความสัมพันธ์ผิดมาตรฐาน, ชื่อเอนทิตีซ้ำซ้อน และเขียนทับข้อมูลเดิมโดยไม่รู้ตัว ระบบจึงออกแบบ **EAFlow MCP Server** ด้วยสถาปัตยกรรมแบบ **Guardrailed & Staging-First**
+เนื่องจากข้อมูล EA ขององค์กรมีปริมาณมาก ซับซ้อน และกระจายอยู่ในมือผู้เชี่ยวชาญหลายสาย การใช้ LLM ทั่วไปแบบอัปโหลดไฟล์ตรงๆ มักเจอปัญหา Context Window เต็ม, Hallucination สร้างความสัมพันธ์ผิดมาตรฐาน, ชื่อเอนทิตีซ้ำซ้อน และเขียนทับข้อมูลเดิมโดยไม่รู้ตัว ระบบจึงออกแบบ **MyEA MCP Server** ด้วยสถาปัตยกรรมแบบ **Guardrailed & Staging-First**
 
-### 5.1 หลักการออกแบบสำคัญของ EAFlow MCP Server
+### 5.1 หลักการออกแบบสำคัญของ MyEA MCP Server
 1. **Staging-First, Never Direct Blind Write:** LLM สามารถเสนอการสร้าง/แก้ไข Element และ Relationship ได้เฉพาะใน **Staging Area** เท่านั้น พร้อมต้องแนบ `evidence_quote`, `source_doc` และ `confidence_score` ทุกครั้ง การเขียนลงไฟล์ ArchiMate 4 หลักต้องผ่านการกดยืนยันจากผู้เชี่ยวชาญ (Human-in-the-Loop) หรือ Automated Policy Gate ที่กำหนดไว้
 2. **Deterministic Metamodel Guardrails:** ทุกคำสั่ง `propose_element` และ `propose_relationship` ที่ LLM เรียกผ่าน MCP จะถูกตรวจสอบทันทีด้วย **Appendix B Validator** หาก LLM เสนอความสัมพันธ์ที่ผิดกฎ ArchiMate 4 (หรือใช้ Element เก่าของ v3.2 ที่ถูกตัดออกแล้ว) MCP Server จะปฏิเสธพร้อมส่ง Error Hint แนะนำรูปแบบที่ถูกต้องตาม ArchiMate 4 กลับให้ LLM แก้ไขตัวเอง (Self-Correction Loop)
 3. **Context Window Optimization สำหรับองค์กรขนาดใหญ่:** LLM จะไม่โหลดไฟล์ ArchiMate XML ทั้งก้อนเข้า Prompt แต่จะดึงข้อมูลผ่าน MCP แบบ **Scoped Retrieval**:
@@ -311,9 +313,9 @@ flowchart TB
 ```mermaid
 sequenceDiagram
     actor SME as ผู้เชี่ยวชาญเฉพาะด้าน (SME)
-    participant UI as EAFlow Web UI
+    participant UI as MyEA Web UI
     participant LLM as LLM Co-pilot
-    participant MCP as EAFlow MCP Server
+    participant MCP as MyEA MCP Server
     participant Core as ArchiMate 4 Core Engine
     participant XML as Master ArchiMate 4 XML
 
@@ -492,7 +494,7 @@ flowchart TD
 | :--- | :--- |
 | **1. ADM Orchestration, Tailoring & Setup Module** | บริหารจัดการรอบการทำงาน TOGAF 10 ADM (Iteration Cycles & Phase Checklist), ตั้งค่าขอบเขตและ Architecture Partitioning, สร้าง Baseline Plateau, เลือกชุดแม่แบบ TOGAF 10, กำหนด Custom Profiles/Specializations และตั้งค่า RBAC/RACI |
 | **2. Smart Data Collection & Ingestion Hub** | หน้าจอฟอร์มภาษาง่ายตามแม่แบบ TOGAF 10 + ฟอร์ม ADM Techniques (Principles, Stakeholder Power Grid, BTEP Readiness, Risk Register), ระบบนำเข้าเอกสาร/ตาราง/CMDB/OpenAPI/SQL และ Smart Catalog/Matrix Grid |
-| **3. EAFlow MCP Server & AI Synthesis Engine** | จัดการ MCP Resources, Tools (รวม `run_adm_technique`) และ 6 Domain Expert Prompts, ทำ Scoped Graph Retrieval, Entity Resolution, Conflict Detection และสร้างคำถามติดตามผลให้ SME |
+| **3. MyEA MCP Server & AI Synthesis Engine** | จัดการ MCP Resources, Tools (รวม `run_adm_technique`) และ 6 Domain Expert Prompts, ทำ Scoped Graph Retrieval, Entity Resolution, Conflict Detection และสร้างคำถามติดตามผลให้ SME |
 | **4. Staging, Review & Approval Workbench (HITL)** | จัดการพื้นที่พักข้อมูล (Staging Queue), แสดงหลักฐานอ้างอิงเทียบต้นฉบับ, จัดการข้อขัดแย้งข้ามฝ่าย และอนุมัติ Commit ลงไฟล์หลัก |
 | **5. ArchiMate® 4 Core & Validation Engine** | จัดการ Master ArchiMate 4 XML + Git Versioning, Ephemeral Graph/FTS Index, Appendix B Relationship Validator, Multiplicity Check, Derivation Engine และ Completeness Audit |
 | **6. Auto-Viewpoint & Deliverable Export Module** | สร้างแผนภาพ Viewpoints มาตรฐาน (Appendix C) พร้อม Heatmap อัตโนมัติ, ส่งออกไฟล์ ArchiMate 4 XML และสร้างชุดเอกสาร TOGAF 10 / รายงาน As-Is EA |

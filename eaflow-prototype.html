@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EAFlow — ArchiMate® 4 + TOGAF® 10 ADM + LLM MCP Interactive Prototype</title>
+<title>MyEA — ArchiMate® 4 + TOGAF® 10 ADM + LLM MCP Interactive Prototype</title>
 <style>
   /* Scoped local palette with Orca theme fallbacks — never redefines Orca tokens on :root */
   .ea-app {
@@ -574,7 +574,7 @@
     <div class="ea-brand">
       <div class="ea-logo">EA4</div>
       <div>
-        <div class="ea-brand-title">EAFlow — แพลตฟอร์มสังเคราะห์สถาปัตยกรรมองค์กร</div>
+        <div class="ea-brand-title">MyEA — แพลตฟอร์มสังเคราะห์สถาปัตยกรรมองค์กร</div>
         <div class="ea-brand-sub">ArchiMate® 4 File-First • TOGAF® 10 ADM • LLM MCP Synthesis (Phase 1 Prototype)</div>
       </div>
     </div>
@@ -632,7 +632,7 @@
       </button>
 
       <div class="ea-mcp-status">
-        <div><span class="ea-dot-live"></span><strong>EAFlow MCP Server</strong> (Mock)</div>
+        <div><span class="ea-dot-live"></span><strong>MyEA MCP Server</strong> (Mock)</div>
         <div class="ea-muted" style="margin-top:3px;">
           SSOT: <code>org-baseline.archimate4.xml</code><br>
           Validator: Appendix B (v4.0) <strong>ON</strong><br>
@@ -861,10 +861,10 @@ const state = {
     { hash: 'c72a10', time: '2026-12-20 08:15', author: 'app.nida@org.go.th', msg: 'Commit Phase C/D Core Apps, Data Objects & Cloud/On-Prem Nodes' }
   ],
   chatHistory: [
-    { who: 'ai', text: 'สวัสดีครับ ผมคือ **EAFlow AI Interview Co-pilot** (เชื่อมกับ EAFlow MCP Server) คุณสามารถเล่าการทำงานของระบบหรือกระบวนการในองค์กรด้วยภาษาธรรมดาได้เลยครับ ผมจะช่วยสกัดเป็นโครงสร้าง ArchiMate 4 พร้อมตรวจสอบความซ้ำซ้อนให้โดยอัตโนมัติ' }
+    { who: 'ai', text: 'สวัสดีครับ ผมคือ **MyEA AI Interview Co-pilot** (เชื่อมกับ MyEA MCP Server) คุณสามารถเล่าการทำงานของระบบหรือกระบวนการในองค์กรด้วยภาษาธรรมดาได้เลยครับ ผมจะช่วยสกัดเป็นโครงสร้าง ArchiMate 4 พร้อมตรวจสอบความซ้ำซ้อนให้โดยอัตโนมัติ' }
   ],
   mcpLogs: [
-    { cls: 'ea-log-info', text: '[MCP Ready] เชื่อมต่อ EAFlow MCP Server v2.1 — โหลด ArchiMate 4 Appendix B Rules (100%)' },
+    { cls: 'ea-log-info', text: '[MCP Ready] เชื่อมต่อ MyEA MCP Server v2.1 — โหลด ArchiMate 4 Appendix B Rules (100%)' },
     { cls: 'ea-log-ok', text: '[Index Ready] Master XML: 18 elements, 13 relationships — Scoped Graph Retriever พร้อมทำงาน' }
   ]
 };
@@ -1155,7 +1155,7 @@ function renderMcpIntake() {
         <div class="ea-card-title">
           <span>เลือกเอกสารตัวอย่างเพื่อจำลองการสังเคราะห์ด้วย LLM + MCP</span>
         </div>
-        <p class="ea-muted" style="margin-top:0;">คลิกปุ่มด้านล่างเพื่อดูการทำงานจริงของ <strong>EAFlow MCP Server</strong> ตั้งแต่สกัดเอกสาร ตรวจซ้ำ ทดสอบกฎ Appendix B (พร้อม Self-Correction) จนส่งเข้า Staging:</p>
+        <p class="ea-muted" style="margin-top:0;">คลิกปุ่มด้านล่างเพื่อดูการทำงานจริงของ <strong>MyEA MCP Server</strong> ตั้งแต่สกัดเอกสาร ตรวจซ้ำ ทดสอบกฎ Appendix B (พร้อม Self-Correction) จนส่งเข้า Staging:</p>
         <div style="display:flex;flex-direction:column;gap:10px;">
           <div style="border:1px solid var(--ea-border);border-radius:8px;padding:12px;" class="ea-between">
             <div>
@@ -1183,7 +1183,7 @@ function renderMcpIntake() {
 
       <div class="ea-card">
         <div class="ea-card-title">
-          <span>EAFlow MCP Server — Live Tool Execution &amp; Guardrail Trace</span>
+          <span>MyEA MCP Server — Live Tool Execution &amp; Guardrail Trace</span>
           <span class="ea-badge ea-badge-T">Staging-First ON</span>
         </div>
         <div class="ea-mcp-console" id="mcpConsole">
@@ -2143,7 +2143,7 @@ function downloadAsIsReport() {
   const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'EAFlow-AsIs-Baseline-Summary.md';
+  a.download = 'MyEA-AsIs-Baseline-Summary.md';
   a.click();
   showToast('ส่งออกรายงานสรุป As-Is (.md) จากไฟล์ ArchiMate 4 แล้ว!');
 }
